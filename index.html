@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مشروع النظرية الاحتسابية | Theory of Computation Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1E3A5F; --teal:#2E6F7E; --teal2:#1597A5; --gold:#C9A227;
+  --card:#F4F7FA; --border:#D7E0EA; --text:#222B35; --muted:#5B6B7C;
+  --green:#16A34A; --green2:#22C55E; --green-bg:#DCFCE7;
+  --red:#DC2626; --red-bg:#FBEAEA; --cyan-bg:#DFF2F5;
+  --shadow:0 18px 50px rgba(18,42,72,.16);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; color:var(--text); overflow-x:hidden;
+  font-family:"IBM Plex Sans Arabic","Cairo",Tahoma,sans-serif;
+  background:
+    radial-gradient(900px 520px at 85% -10%, rgba(21,151,165,.34), transparent 60%),
+    radial-gradient(820px 520px at 8% 8%, rgba(30,58,95,.30), transparent 62%),
+    radial-gradient(700px 500px at 50% 115%, rgba(201,162,39,.20), transparent 60%),
+    linear-gradient(135deg,#07182E 0%,#0D2B47 34%,#0B3B4A 68%,#12365E 100%);
+  background-attachment:fixed;
+}
+body.lock{overflow:hidden}
+.bg-orbs{position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0}
+.bg-orbs span{position:absolute; border-radius:50%; filter:blur(2px); opacity:.55;
+  background:radial-gradient(circle at 35% 35%, rgba(255,255,255,.95), rgba(45,212,191,.55) 38%, rgba(21,151,165,0) 72%);
+  animation:floatOrb 14s ease-in-out infinite alternate}
+.bg-orbs span:nth-child(1){width:340px;height:340px;top:-90px;left:-70px}
+.bg-orbs span:nth-child(2){width:240px;height:240px;top:22%;right:-70px;animation-delay:-4s;background:radial-gradient(circle at 35% 35%,#fff,rgba(96,165,250,.6) 40%,transparent 72%)}
+.bg-orbs span:nth-child(3){width:180px;height:180px;bottom:-50px;left:34%;animation-delay:-8s;background:radial-gradient(circle at 35% 35%,#fff,rgba(250,204,21,.55) 40%,transparent 72%)}
+.bg-orbs span:nth-child(4){width:110px;height:110px;top:58%;left:6%;animation-delay:-2s}
+@keyframes floatOrb{from{transform:translateY(-24px) translateX(0) scale(1)}to{transform:translateY(46px) translateX(34px) scale(1.12)}}
+body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.16;
+  background-image:linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px);
+  background-size:44px 44px; mask-image:radial-gradient(circle at 50% 20%,#000,transparent 78%)}
+.mono,[dir="ltr"]{font-family:"JetBrains Mono","Inter",monospace}
+button,input{font-family:inherit}
+.hidden{display:none!important}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky; top:0; z-index:50; height:56px; display:flex; align-items:center; gap:14px; padding:0 16px;
+  color:#fff; background:linear-gradient(90deg,rgba(10,30,54,.94),rgba(14,74,90,.92)); backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(125,211,252,.35); box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.brand{display:flex; align-items:center; gap:11px; cursor:pointer; flex:1; min-width:0}
+.brand-logo{width:40px;height:40px; display:grid; place-items:center; font-size:24px; font-weight:900; color:#082F3A;
+  background:linear-gradient(135deg,#A7F3D0,#67E8F9 55%,#FDE68A); border-radius:12px; box-shadow:0 0 22px rgba(45,212,191,.75)}
+.brand strong{font-size:19px; display:block; line-height:1.15; white-space:nowrap}
+.brand small{font-family:Inter,sans-serif; color:#BFE9F2; font-size:11.5px; letter-spacing:.4px}
+.top-actions{display:flex; gap:8px}
+.top-btn,.icon-btn{border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.12); color:#fff; border-radius:10px;
+  padding:8px 14px; cursor:pointer; font-weight:700; transition:.2s}
+.top-btn:hover,.icon-btn:hover{background:rgba(255,255,255,.24); box-shadow:0 0 16px rgba(103,232,249,.55)}
+.icon-btn{display:none; font-size:18px; padding:6px 11px}
+
+/* ===== Layout ===== */
+.app{position:relative; z-index:1; display:grid; grid-template-columns:262px 1fr; min-height:calc(100dvh - 56px)}
+.sidebar{background:rgba(248,251,255,.93); backdrop-filter:blur(16px); border-inline-end:1px solid rgba(255,255,255,.5);
+  padding:14px 12px 30px; max-height:calc(100dvh - 56px); overflow-y:auto; position:sticky; top:56px}
+.side-head{font-weight:900; color:var(--navy); font-size:17px; display:flex; justify-content:space-between; margin:2px 4px 10px}
+.side-head span{color:var(--teal); font-family:Inter}
+.search{width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:12px; outline:none; margin-bottom:12px; background:#fff}
+.search:focus{border-color:var(--teal2); box-shadow:0 0 0 4px rgba(21,151,165,.16)}
+.side-sec{margin:14px 2px 6px; font-size:12.5px; font-weight:800; color:var(--teal)}
+.side-item{width:100%; display:flex; gap:9px; align-items:center; text-align:right; border:1px solid transparent; background:transparent;
+  padding:8px 9px; border-radius:11px; cursor:pointer; color:var(--text); transition:.18s}
+.side-item:hover{background:#E8F4F7; transform:translateX(-2px)}
+.side-item.active{background:linear-gradient(90deg,var(--navy),var(--teal)); color:#fff; box-shadow:0 8px 22px rgba(30,58,95,.35)}
+.side-item .n{font-family:Inter; font-weight:800; font-size:12px; background:#E2EEF5; color:var(--navy); border-radius:7px; padding:3px 7px; min-width:38px; text-align:center}
+.side-item.active .n{background:rgba(255,255,255,.22); color:#fff}
+.side-item .t{font-size:13.5px; font-weight:600; line-height:1.35}
+.main{min-width:0}
+
+/* ===== Cover ===== */
+.cover-view{padding:34px 22px 60px; display:flex; flex-direction:column; align-items:center; gap:26px}
+.cover-card{width:min(920px,100%); text-align:center; color:var(--text); position:relative; overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(244,248,252,.96)); border-radius:28px; padding:38px 42px 34px;
+  border:1px solid rgba(255,255,255,.8); box-shadow:0 30px 80px rgba(0,0,0,.42),0 0 60px rgba(45,212,191,.28)}
+.cover-card::before{content:""; position:absolute; inset:12px; border:1.5px solid rgba(46,111,126,.28); border-radius:20px; pointer-events:none}
+.cover-card::after{content:"Σ  δ  ε  Δ  ⊢  ∈  Ø  →"; position:absolute; top:18px; left:26px; color:rgba(46,111,126,.20);
+  font-family:"JetBrains Mono"; font-weight:700; letter-spacing:6px; transform:rotate(-4deg)}
+.uni-emblem{font-size:42px; filter:drop-shadow(0 6px 14px rgba(201,162,39,.5))}
+.uni-head h2{margin:4px 0 2px; color:var(--navy); font-size:31px; font-weight:900}
+.uni-head p{margin:1px 0; font-size:18px; font-weight:700; color:#35506E}
+.uni-head .dept{color:var(--teal); font-size:19px}
+.gold-line{height:4px; width:min(520px,80%); margin:18px auto; border-radius:99px;
+  background:linear-gradient(90deg,transparent,var(--gold),var(--teal2),var(--gold),transparent); box-shadow:0 0 18px rgba(201,162,39,.65)}
+.subject-badge{display:inline-block; background:linear-gradient(90deg,var(--navy),var(--teal)); color:#fff; font-weight:800;
+  padding:9px 20px; border-radius:99px; box-shadow:0 10px 26px rgba(30,58,95,.35)}
+.cover-card h1{margin:20px 0 6px; font-size:clamp(44px,7vw,72px); line-height:1.18; font-weight:900;
+  background:linear-gradient(90deg,var(--navy),var(--teal) 55%,#0E7490); -webkit-background-clip:text; background-clip:text; color:transparent}
+.cover-sub{font-family:Inter; font-weight:700; color:var(--muted); letter-spacing:.4px; margin:0}
+.cover-desc{max-width:720px; margin:16px auto 0; font-size:17px; line-height:1.95; color:#3D4F63}
+.supervisor{margin-top:18px; font-size:19px; color:#35506E}
+.supervisor strong{color:var(--navy); font-size:22px}
+.names-box{position:relative; width:min(560px,92%); margin:24px auto 6px; padding:22px 26px 18px; border-radius:20px;
+  background:linear-gradient(180deg,#FFFFFF,#EEF7F8); border:2px solid rgba(21,151,165,.55);
+  animation:namesGlow 2.8s ease-in-out infinite}
+@keyframes namesGlow{
+  0%,100%{box-shadow:0 0 0 4px rgba(45,212,191,.10),0 0 26px rgba(21,151,165,.42),0 16px 38px rgba(30,58,95,.16)}
+  50%{box-shadow:0 0 0 7px rgba(45,212,191,.16),0 0 48px rgba(21,151,165,.72),0 16px 38px rgba(30,58,95,.20)}}
+.names-title{position:absolute; top:-14px; right:50%; transform:translateX(50%); background:linear-gradient(90deg,var(--teal),var(--teal2));
+  color:#fff; font-weight:800; padding:4px 20px; border-radius:99px; box-shadow:0 8px 20px rgba(46,111,126,.4); white-space:nowrap}
+.student-name{font-size:clamp(23px,3.4vw,30px); font-weight:800; line-height:1.75;
+  background:linear-gradient(90deg,var(--navy),var(--teal)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.year{margin-top:16px; color:var(--muted); font-weight:700}
+.cover-actions{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:22px; position:relative; z-index:1}
+.btn{border:none; cursor:pointer; border-radius:13px; padding:11px 20px; font-weight:800; font-size:15.5px; transition:.2s; color:var(--navy); background:#E8F1F6}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:linear-gradient(90deg,var(--navy),#28507F); color:#fff; box-shadow:0 12px 28px rgba(30,58,95,.38)}
+.btn.teal{background:linear-gradient(90deg,var(--teal),var(--teal2)); color:#fff; box-shadow:0 12px 28px rgba(21,151,165,.42)}
+.btn.outline{background:#fff; border:1.5px solid var(--border)}
+.btn.big{padding:14px 24px; font-size:16.5px}
+.btn.small{padding:8px 14px; font-size:14px}
+.cover-index{width:min(1120px,100%); background:rgba(255,255,255,.95); border-radius:22px; padding:24px; box-shadow:var(--shadow)}
+.cover-index h3{margin:0 0 16px; color:var(--navy)}
+.index-sec{margin-bottom:16px}
+.index-sec h4{margin:0 0 9px; color:var(--teal); font-size:15px}
+.index-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:9px}
+.index-card{border:1.5px solid var(--border); background:var(--card); border-radius:13px; padding:11px 13px; cursor:pointer; text-align:right; transition:.18s}
+.index-card:hover{border-color:var(--teal2); background:#EAF6F7; box-shadow:0 0 18px rgba(21,151,165,.30); transform:translateY(-2px)}
+.index-card b{font-family:Inter; color:var(--navy)}
+.index-card span{display:block; font-size:13.5px; font-weight:700; margin-top:3px; line-height:1.5}
+
+/* ===== Question head / tabs ===== */
+.question-view{padding:16px 18px 0}
+.q-head{display:flex; justify-content:space-between; align-items:center; gap:14px; color:#fff; margin-bottom:12px}
+.q-head-main{display:flex; gap:13px; align-items:center; min-width:0}
+.q-badge{font-family:Inter; font-size:22px; font-weight:900; background:linear-gradient(135deg,#FDE68A,#F59E0B); color:#3B2A00;
+  padding:9px 16px; border-radius:14px; box-shadow:0 0 26px rgba(245,158,11,.55)}
+.q-head h2{margin:0; font-size:clamp(19px,2.6vw,27px); line-height:1.4; text-shadow:0 3px 16px rgba(0,0,0,.4)}
+.q-source{margin:2px 0 0; color:#CDEBF2; font-size:13.5px; font-weight:700}
+.q-nav{display:flex; gap:8px; flex-shrink:0}
+.tabs{display:flex; gap:9px; margin-bottom:12px}
+.tab{flex:1; border:1.5px solid rgba(255,255,255,.4); background:rgba(255,255,255,.14); color:#EAF7FA; backdrop-filter:blur(10px);
+  border-radius:14px; padding:13px; font-size:16.5px; font-weight:900; cursor:pointer; transition:.2s}
+.tab.active{background:#fff; color:var(--navy); box-shadow:0 14px 34px rgba(0,0,0,.30),0 0 26px rgba(103,232,249,.45)}
+
+/* ===== Theory ===== */
+.theory-pane{padding-bottom:46px}
+.theory-grid{display:grid; grid-template-columns:1fr minmax(360px,44%); gap:16px; align-items:start}
+.theory-main{display:flex; flex-direction:column; gap:14px; min-width:0}
+.card{background:rgba(255,255,255,.97); border-radius:18px; padding:20px 22px; box-shadow:var(--shadow); border:1px solid rgba(255,255,255,.7)}
+.card h3{margin:0 0 12px; color:var(--navy); font-size:20px; display:flex; align-items:center; gap:9px}
+.card h3::before{content:""; width:6px; height:24px; border-radius:99px; background:linear-gradient(var(--teal2),var(--gold))}
+.card p{line-height:2; font-size:16.5px; margin:0 0 8px}
+.question-formula{background:var(--card); border:1.5px dashed #B9CCDD; border-radius:13px; padding:14px 16px; text-align:center;
+  font-family:"JetBrains Mono",Inter; font-size:17px; font-weight:700; color:var(--navy); direction:ltr; line-height:1.8; overflow-x:auto}
+.key-chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+.key-chip{background:var(--cyan-bg); color:#155E6B; border:1px solid #BFE6EC; border-radius:99px; padding:5px 13px; font-weight:800; font-size:13.5px}
+.ask-box{background:linear-gradient(135deg,#FFF8E1,#FFFDF4); border:1.5px solid #F0D98A; border-radius:14px; padding:15px 17px}
+.ask-box strong{color:#8A6400}
+.theory-step{display:grid; grid-template-columns:46px 1fr; gap:13px; padding:15px 0; border-bottom:1px dashed var(--border)}
+.theory-step:last-child{border-bottom:none}
+.step-num{width:42px;height:42px; border-radius:50%; display:grid; place-items:center; color:#fff; font-family:Inter; font-weight:900; font-size:18px;
+  background:linear-gradient(135deg,var(--teal),var(--navy)); box-shadow:0 8px 20px rgba(46,111,126,.4)}
+.theory-step h4{margin:2px 0 7px; color:var(--navy); font-size:17px}
+.rule-line{background:#0F2B47; color:#A7F3D0; border-radius:11px; padding:10px 14px; font-family:"JetBrains Mono"; font-size:15px;
+  direction:ltr; text-align:left; overflow-x:auto; white-space:nowrap; box-shadow:inset 0 0 24px rgba(45,212,191,.16)}
+.explain{margin-top:9px; background:var(--green-bg); border-inline-start:5px solid var(--green); border-radius:10px; padding:10px 14px; line-height:1.95; font-size:15.5px}
+.explain b{color:#14532D}
+table.trans{width:100%; border-collapse:collapse; font-family:"JetBrains Mono",Inter; font-size:14.5px; direction:ltr}
+table.trans th{background:linear-gradient(90deg,var(--navy),var(--teal)); color:#fff; padding:10px 8px}
+table.trans td{border:1px solid var(--border); padding:9px 8px; text-align:center; background:#fff}
+table.trans tr:nth-child(even) td{background:var(--card)}
+.table-wrap{overflow-x:auto; border-radius:12px; border:1px solid var(--border)}
+.result-box{margin-top:14px; border-radius:14px; padding:15px 17px; font-weight:800; line-height:1.95; font-size:16px;
+  background:linear-gradient(135deg,var(--green-bg),#F0FDF4); border:1.5px solid #86EFAC; color:#14532D}
+.result-box.masked{filter:blur(7px); user-select:none}
+.theory-diagram{position:sticky; top:70px}
+.theory-diagram .stage{height:min(560px,calc(100dvh - 190px)); min-height:340px}
+.go-practical{width:100%; padding:17px; font-size:19px; border-radius:16px}
+.tape-pre{display:flex; flex-direction:column; gap:7px; direction:ltr; overflow-x:auto; padding:4px 0}
+.tape-row{display:flex; align-items:center; gap:5px; font-family:"JetBrains Mono"; font-size:13.5px; white-space:nowrap}
+.tape-row .lbl{min-width:118px; text-align:right; color:var(--teal); font-weight:700; font-family:Inter}
+
+/* ===== Practical fixed workspace ===== */
+.practical-pane{height:calc(100dvh - 56px - 150px); min-height:500px}
+.stage-col:fullscreen{background:linear-gradient(135deg,#0D2B47,#0B3B4A); padding:18px}
+.workspace{height:100%; max-height:100%; overflow:hidden; display:grid; grid-template-columns:minmax(350px,38%) 1fr; gap:14px; padding-bottom:12px}
+.control-col{display:flex; flex-direction:column; gap:10px; min-height:0; overflow:hidden}
+.panel{background:rgba(255,255,255,.97); border-radius:16px; padding:12px 14px; box-shadow:0 14px 36px rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.7)}
+.panel-title{font-weight:900; color:var(--navy); font-size:15px; margin-bottom:9px; display:flex; justify-content:space-between; gap:8px}
+.panel-title span{color:var(--teal); font-family:Inter; font-size:12.5px}
+.examples{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:9px}
+.ex-btn{border:1.5px solid var(--border); background:var(--card); border-radius:99px; padding:6px 13px; cursor:pointer; font-family:"JetBrains Mono"; font-weight:700; font-size:13.5px; transition:.18s}
+.ex-btn:hover{border-color:var(--teal2); box-shadow:0 0 14px rgba(21,151,165,.35)}
+.ex-btn.ok{border-color:#86EFAC; background:#F0FDF4}
+.ex-btn.bad{border-color:#FECACA; background:#FEF2F2}
+.custom-row{display:flex; gap:8px}
+.custom-row input{flex:1; min-width:0; padding:11px 13px; border:2px solid var(--border); border-radius:12px; font-size:17px; font-weight:700; outline:none; text-align:center; letter-spacing:2px}
+.custom-row input:focus{border-color:var(--green); box-shadow:0 0 0 4px rgba(22,163,74,.16),0 0 18px rgba(22,163,74,.30)}
+.word-split{margin-top:9px; text-align:center; font-family:"JetBrains Mono"; font-size:20px; font-weight:800; color:var(--navy); letter-spacing:3px; min-height:28px}
+.word-split .half{background:var(--cyan-bg); border-radius:8px; padding:2px 9px}
+.word-split .sep{color:var(--gold); margin:0 4px}
+.input-hint{font-size:13px; color:var(--muted); font-weight:700; margin-top:4px; line-height:1.7}
+.machine-select{width:100%; padding:9px; border:1.5px solid var(--border); border-radius:11px; font-weight:800; color:var(--navy); margin-bottom:9px; background:#fff}
+.active-step-panel{border:2px solid var(--green); background:linear-gradient(180deg,#F0FDF4,#fff); box-shadow:0 0 22px rgba(22,163,74,.38)}
+.active-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:7px; text-align:center}
+.active-grid div{background:#fff; border:1px solid #BBF7D0; border-radius:10px; padding:7px 4px}
+.active-grid small{display:block; color:var(--muted); font-weight:800; font-size:11.5px}
+.active-grid b{font-family:"JetBrains Mono"; color:var(--navy); font-size:15px; word-break:break-word}
+.active-explain{margin-top:8px; font-size:14px; line-height:1.8; font-weight:700; color:#14532D}
+.memory-panel{flex-shrink:0}
+.steps-panel{flex:1; min-height:0; display:flex; flex-direction:column}
+.steps-list{flex:1; min-height:0; overflow-y:auto; margin:0; padding:2px 4px 8px; list-style:none; scroll-behavior:smooth}
+.steps-list li{border:1.5px solid var(--border); background:var(--card); border-radius:12px; padding:9px 12px; margin-bottom:8px; cursor:pointer; transition:.2s}
+.steps-list li .st-title{font-weight:900; color:var(--navy); font-size:14.5px; direction:ltr; text-align:left; font-family:"JetBrains Mono",Inter}
+.steps-list li .st-ex{font-size:13.5px; line-height:1.75; color:#3D4F63; margin-top:3px}
+.steps-list li.done{opacity:.62; background:#EEF3F7}
+.steps-list li.active{background:var(--green-bg); border-color:var(--green); box-shadow:0 0 14px rgba(22,163,74,.55); transform:scale(1.015)}
+.steps-list li.active .st-title{color:#14532D}
+.steps-list li.final-ok{background:var(--green-bg); border-color:var(--green); box-shadow:0 0 20px rgba(22,163,74,.65)}
+.steps-list li.final-bad{background:var(--red-bg); border-color:var(--red); box-shadow:0 0 20px rgba(220,38,38,.45)}
+
+/* memory: tape / stack / io */
+.tape{display:flex; gap:5px; direction:ltr; overflow-x:auto; padding:16px 4px 4px; scrollbar-width:thin}
+.cell{min-width:42px; height:46px; display:grid; place-items:center; position:relative; background:#fff; border:2px solid var(--border);
+  border-radius:10px; font-family:"JetBrains Mono"; font-size:19px; font-weight:800; color:var(--navy); flex-shrink:0}
+.cell.mark{background:var(--cyan-bg); border-color:#9ADCE6}
+.cell.blank{background:var(--red-bg); border-color:#F3C2C2; color:#991B1B}
+.cell.head{border-color:var(--green); background:var(--green-bg); box-shadow:0 0 14px rgba(22,163,74,.55); transform:translateY(-4px)}
+.cell.head::after{content:"↑"; position:absolute; bottom:-21px; color:var(--red); font-size:19px; font-weight:900; text-shadow:0 0 9px rgba(220,38,38,.8)}
+.cell.read-done{opacity:.55}
+.tape-state{text-align:center; font-family:"JetBrains Mono"; font-weight:800; color:var(--teal); margin-top:20px}
+.stack-wrap{display:flex; gap:16px; align-items:flex-end; justify-content:center; direction:ltr}
+.stack-tower{display:flex; flex-direction:column-reverse; align-items:center; gap:4px; min-height:118px; justify-content:flex-start}
+.stack-cell{width:104px; padding:7px 0; text-align:center; border:2px solid var(--teal); background:linear-gradient(180deg,#EAF6F7,#fff);
+  border-radius:9px; font-family:"JetBrains Mono"; font-weight:800; font-size:17px; color:var(--navy)}
+.stack-cell.top{border-color:var(--green); background:var(--green-bg); box-shadow:0 0 16px rgba(22,163,74,.60)}
+.stack-cell.base{background:var(--navy); color:#fff; border-color:var(--navy)}
+.stack-side{font-weight:900; color:var(--red); font-family:Inter}
+.stack-empty{color:var(--muted); font-weight:800; padding:18px}
+.io-row{display:flex; align-items:center; gap:8px; direction:ltr; margin:6px 0; overflow-x:auto; padding-bottom:3px}
+.io-label{font-family:Inter; font-weight:900; color:var(--teal); min-width:58px; text-align:right; font-size:13px}
+.io-cell{min-width:34px; height:38px; display:grid; place-items:center; border:2px solid var(--border); border-radius:9px; background:#fff;
+  font-family:"JetBrains Mono"; font-weight:800; flex-shrink:0}
+.io-cell.cur{border-color:var(--green); background:var(--green-bg); box-shadow:0 0 13px rgba(22,163,74,.55)}
+.io-cell.out-last{border-color:var(--gold); background:#FFF7D6; box-shadow:0 0 15px rgba(201,162,39,.65)}
+.set-chips{display:flex; flex-wrap:wrap; gap:7px; direction:ltr}
+.set-chip{background:var(--cyan-bg); border:1.5px solid var(--teal2); color:var(--navy); border-radius:99px; padding:6px 14px; font-family:"JetBrains Mono"; font-weight:800}
+.form-box{direction:ltr; text-align:center; font-family:"JetBrains Mono"; font-size:22px; font-weight:800; color:var(--navy);
+  background:var(--card); border:1.5px dashed #B9CCDD; border-radius:12px; padding:13px; letter-spacing:3px; overflow-x:auto; white-space:nowrap}
+
+/* stage */
+.stage-col{display:flex; flex-direction:column; gap:9px; min-height:0; min-width:0}
+.stage-head{display:flex; justify-content:space-between; align-items:center; color:#fff; gap:10px}
+.stage-head strong{font-size:17px; text-shadow:0 3px 14px rgba(0,0,0,.45)}
+.result-badge{font-family:Inter; font-weight:900; padding:7px 17px; border-radius:99px; background:rgba(255,255,255,.16); color:#EAF7FA; border:1px solid rgba(255,255,255,.4)}
+.result-badge.ok{background:var(--green); color:#fff; box-shadow:0 0 26px rgba(34,197,94,.85); animation:pulseBadge 1.1s ease-in-out infinite}
+.result-badge.bad{background:var(--red); color:#fff; box-shadow:0 0 26px rgba(220,38,38,.75); animation:pulseBadge 1.1s ease-in-out infinite}
+@keyframes pulseBadge{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.stage{flex:1; min-height:0; background:linear-gradient(180deg,#FFFFFF,#F7FBFD); border-radius:18px; overflow:hidden;
+  box-shadow:0 22px 55px rgba(0,0,0,.35),0 0 44px rgba(103,232,249,.22); border:1px solid rgba(255,255,255,.8); position:relative}
+.stage svg{width:100%; height:100%; display:block}
+.stage-note{background:rgba(255,255,255,.94); border-radius:13px; padding:10px 15px; font-weight:800; line-height:1.8; color:#27435F; min-height:48px}
+.stage-note:empty{display:none}
+.controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:rgba(10,30,54,.72); backdrop-filter:blur(12px);
+  border:1px solid rgba(125,211,252,.35); border-radius:15px; padding:9px}
+.ctl{border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.13); color:#fff; border-radius:11px; padding:10px 15px; font-weight:900; cursor:pointer; transition:.18s}
+.ctl:hover{background:rgba(255,255,255,.26); box-shadow:0 0 16px rgba(103,232,249,.5)}
+.ctl.primary{background:linear-gradient(90deg,var(--green),#15803D); border:none; box-shadow:0 0 20px rgba(34,197,94,.55); min-width:118px}
+.speed{color:#EAF7FA; font-weight:800; display:flex; align-items:center; gap:7px; margin-inline-start:auto}
+.speed input{accent-color:var(--green2); width:110px}
+
+/* SVG machine */
+.edge{fill:none; stroke:#33536F; stroke-width:2.6; marker-end:url(#arrow)}
+.edge-label{font-family:"JetBrains Mono"; font-size:16.5px; font-weight:700; fill:#173A5E; text-anchor:middle}
+.edge-label-bg{fill:#fff; opacity:.94}
+.edge.traversed{stroke:#7FB3C8; stroke-width:3.4}
+.edge.hot{stroke:var(--red); stroke-width:4.6; filter:drop-shadow(0 0 7px rgba(220,38,38,.9)); marker-end:url(#arrowRed)}
+.edge.glow-ok{stroke:var(--green2); stroke-width:4.8; filter:drop-shadow(0 0 9px rgba(34,197,94,.95)); animation:edgePulse 1s ease-in-out infinite; marker-end:url(#arrowGreen)}
+.edge.glow-bad{stroke:var(--red); stroke-width:4.8; filter:drop-shadow(0 0 9px rgba(220,38,38,.9)); animation:edgePulse 1s ease-in-out infinite; marker-end:url(#arrowRed)}
+@keyframes edgePulse{0%,100%{opacity:1}50%{opacity:.55}}
+.state-circle{fill:#fff; stroke:var(--navy); stroke-width:3}
+.state-circle.accept-ring{fill:none; stroke:var(--navy); stroke-width:2.2}
+.state-label{font-family:"JetBrains Mono",Inter; font-size:21px; font-weight:800; fill:var(--navy); text-anchor:middle; dominant-baseline:central}
+.state-out{font-family:"JetBrains Mono"; font-size:15px; font-weight:700; fill:var(--teal); text-anchor:middle}
+g.state.current .state-circle{stroke:var(--green); stroke-width:4.6; fill:var(--green-bg); filter:drop-shadow(0 0 13px rgba(22,163,74,.85))}
+g.state.final-ok .state-circle{stroke:var(--green); stroke-width:5.4; fill:var(--green-bg); animation:statePulseOk 1s ease-in-out infinite}
+g.state.final-bad .state-circle{stroke:var(--red); stroke-width:5.4; fill:var(--red-bg); animation:statePulseBad 1s ease-in-out infinite}
+@keyframes statePulseOk{0%,100%{filter:drop-shadow(0 0 8px rgba(34,197,94,.7))}50%{filter:drop-shadow(0 0 24px rgba(34,197,94,1))}}
+@keyframes statePulseBad{0%,100%{filter:drop-shadow(0 0 8px rgba(220,38,38,.65))}50%{filter:drop-shadow(0 0 24px rgba(220,38,38,1))}}
+.start-arrow{stroke:var(--navy); stroke-width:3; marker-end:url(#arrow)}
+.red-dot{fill:var(--red); stroke:#fff; stroke-width:2.4; filter:drop-shadow(0 0 11px rgba(220,38,38,1))}
+.tree-edge{stroke:#33536F; stroke-width:2.4}
+.tree-node{font-family:"JetBrains Mono"; font-size:21px; font-weight:800; fill:var(--navy); text-anchor:middle}
+.tree-node.term{fill:var(--green)}
+.tree-node.eps{fill:var(--muted)}
+.tree-title{font-family:Cairo,sans-serif; font-size:19px; font-weight:900; fill:var(--teal); text-anchor:middle}
+.tree-word{font-family:"JetBrains Mono"; font-size:23px; font-weight:800; fill:#8A6400; text-anchor:middle; letter-spacing:5px}
+
+/* presentation */
+body.presentation .sidebar{display:none}
+body.presentation .app{grid-template-columns:1fr}
+body.presentation .q-head h2{font-size:30px}
+body.presentation .steps-list li .st-ex{font-size:15px}
+
+@media (max-width:1050px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed; z-index:60; top:56px; right:0; width:280px; transform:translateX(105%); transition:.25s; box-shadow:var(--shadow)}
+  .sidebar.open{transform:none}
+  .icon-btn{display:block}
+  .theory-grid{grid-template-columns:1fr}
+  .theory-diagram{position:static; order:-1}
+  .practical-pane{height:auto; min-height:0}
+  .workspace{grid-template-columns:1fr; overflow:visible; height:auto}
+  .stage{height:52dvh; min-height:360px; flex:none}
+  .steps-panel{min-height:260px}
+  body.lock{overflow:auto}
+  .brand small{display:none}
+  .cover-card{padding:30px 18px}
+}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#9DB8CC;border-radius:99px}
+::-webkit-scrollbar-track{background:transparent}
+
+</style>
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+<header class="topbar">
+  <button class="icon-btn" id="menuBtn" title="القائمة">☰</button>
+  <div class="brand" id="brandHome">
+    <div class="brand-logo">Σ</div>
+    <div><strong>مشروع النظرية الاحتسابية</strong><small>Theory of Computation Project · Q1–Q30</small></div>
+  </div>
+  <div class="top-actions">
+    <button class="top-btn" id="presentBtn">⛶ وضع العرض</button>
+    <button class="top-btn" id="homeBtn">الواجهة</button>
+  </div>
+</header>
+
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-head">فهرس الأسئلة <span>Q1–Q30</span></div>
+    <input id="searchQ" class="search" type="search" placeholder="ابحث برقم أو موضوع… مثال Q27 أو PDA">
+    <nav id="sideNav"></nav>
+  </aside>
+
+  <main class="main" id="main">
+    <!-- COVER -->
+    <section id="coverView" class="cover-view">
+      <div class="cover-card">
+        <div class="uni-head">
+          <div class="uni-emblem">🎓</div>
+          <h2>جامعة الموصل</h2>
+          <p>كلية علوم الحاسوب والرياضيات</p>
+          <p class="dept">قسم الأمن السيبراني</p>
+        </div>
+        <div class="gold-line"></div>
+        <div class="subject-badge">المادة: النظرية الاحتسابية <span dir="ltr">(Theory of Computation)</span></div>
+        <h1>مشروع النظرية<br>الاحتسابية</h1>
+        <p class="cover-sub" dir="ltr">Theory of Computation Project — Interactive Simulation Q1 to Q30</p>
+        <div class="supervisor">بإشراف الدكتور: <strong>محمد جاجان يونس</strong></div>
+
+        <div class="names-box">
+          <div class="names-title">إعداد الطلاب</div>
+          <div class="student-name">صالح حسام صالح</div>
+          <div class="student-name">احمد حمادي عواد</div>
+          <div class="student-name">مهدي حبيب اسماعيل</div>
+        </div>
+
+        <div class="year">العام الدراسي: <b dir="ltr">2026–2027</b></div>
+
+        <div class="cover-actions">
+          <button class="btn primary big" data-go="1">▶ ابدأ من Q1</button>
+          <button class="btn teal big" data-go="27" data-tab="practical">العرض التفاعلي المرجعي Q27 <span dir="ltr">(L = {ww})</span></button>
+          <button class="btn outline big" id="indexBtn">فهرس الأسئلة (Q1–Q30)</button>
+        </div>
+      </div>
+
+      <div class="cover-index">
+        <h3>فهرس الأسئلة حسب الأقسام العشرة — اضغط أي سؤال للقفز إليه مباشرة</h3>
+        <div id="coverIndex"></div>
+      </div>
+    </section>
+
+    <!-- QUESTION -->
+    <section id="questionView" class="question-view hidden">
+      <div class="q-head">
+        <div class="q-head-main">
+          <span class="q-badge" id="qBadge">Q1</span>
+          <div>
+            <h2 id="qTitle"></h2>
+            <p id="qSource" class="q-source"></p>
+          </div>
+        </div>
+        <div class="q-nav">
+          <button class="btn small outline" id="prevQ">→ السابق</button>
+          <button class="btn small outline" id="nextQ">التالي ←</button>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" id="tabTheoryBtn">📘 الحل النظري قبل التنفيذ العملي</button>
+        <button class="tab" id="tabPracticalBtn">▶ التنفيذ العملي التفاعلي</button>
+      </div>
+
+      <!-- THEORY -->
+      <div id="theoryPane" class="theory-pane"></div>
+
+      <!-- PRACTICAL : FIXED WORKSPACE -->
+      <div id="practicalPane" class="practical-pane hidden">
+        <div class="workspace">
+          <!-- LEFT (in RTL this is visually second column control) -->
+          <div class="control-col">
+            <div class="panel input-panel">
+              <div class="panel-title">الكلمة والفحص المخصص <span>Custom Input</span></div>
+              <div id="machineSelectWrap"></div>
+              <div class="examples" id="examples"></div>
+              <div class="custom-row">
+                <input id="customInput" dir="ltr" autocomplete="off" spellcheck="false" placeholder="اكتب أي كلمة… مثال 00100010">
+                <button class="btn primary" id="runCustom">فحص / تشغيل</button>
+              </div>
+              <div class="word-split" id="wordSplit" dir="ltr"></div>
+              <div class="input-hint" id="inputHint"></div>
+            </div>
+
+            <div class="panel active-step-panel">
+              <div class="panel-title">الخطوة الحالية الآن</div>
+              <div id="activeStepCard"></div>
+            </div>
+
+            <div class="panel memory-panel">
+              <div class="panel-title" id="memoryTitle">الذاكرة / المكدس</div>
+              <div id="memoryBox"></div>
+            </div>
+
+            <div class="panel steps-panel">
+              <div class="panel-title">خطوات التتبع <span id="stepCounter"></span></div>
+              <ol class="steps-list" id="stepsList"></ol>
+            </div>
+          </div>
+
+          <!-- RIGHT : SVG STAGE -->
+          <div class="stage-col">
+            <div class="stage-head">
+              <strong id="stageTitle">الرسم التفاعلي</strong>
+              <span id="resultBadge" class="result-badge"></span>
+            </div>
+            <div class="stage" id="stage"></div>
+            <div class="stage-note" id="stageNote"></div>
+            <div class="controls">
+              <button class="ctl primary" id="playBtn">▶ تشغيل</button>
+              <button class="ctl" id="backBtn" title="خطوة للخلف">→| للخلف</button>
+              <button class="ctl" id="fwdBtn" title="خطوة للأمام (Space)">|← للأمام</button>
+              <button class="ctl" id="resetBtn">↺ إعادة الضبط</button>
+              <label class="speed">السرعة <input type="range" id="speed" min="0.25" max="2.5" step="0.25" value="1"> <b id="speedVal">1x</b></label>
+              <button class="ctl" id="hideResultBtn">🙈 إخفاء النتيجة</button>
+              <button class="ctl" id="fsBtn">⛶ ملء الشاشة</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   questions-1.js — بيانات الأسئلة Q1 إلى Q15
+   كل سؤال: صيغة السؤال + تفسير المطلوب + حل نظري مفصّل خطوة بخطوة
+   + تعريف الآلة/القواعد التي يستخدمها محرك الفحص الحقيقي في engine.js
+   صيغ الانتقالات:
+     DFA/NFA/Moore : [from, to, read]
+     Mealy         : [from, to, read, output]
+     PDA           : [from, to, read, pop, [push...]]
+     TM            : [from, to, read, write, dir]
+   الحالة: [name, x, y, accept?, output?, rx?]
+   ============================================================ */
+window.QUESTIONS_1 = [
+
+/* ---------------- Q1 ---------------- */
+{id:1, sec:"القسم 1 — الملزمة 1: Regular Expressions", src:"Q1 | HW — Lec 1, p.4",
+ title:"التعبير المنتظم: هل تنتمي dabc إلى اللغتين؟",
+ formula:"dabc  ∈  L(ab*c + d*)  ?        dabc  ∈  L((ab*c + d)*)  ?",
+ key:["+ تعني OR (اختيار)","* تعني صفر أو أكثر","ab*c = a ثم b صفر أو أكثر ثم c","الأقواس تغيّر المعنى تماماً"],
+ ask:"المطلوب من هذا السؤال أن نختبر نفس الكلمة dabc على لغتين تبدوان متشابهتين، لكن مكان القوس ونجمة التكرار يغيّر المعنى كلياً. في اللغة الأولى نختار مرة واحدة فقط: إما قطعة من نوع ab*c وإما قطعة من نوع d*. أما في اللغة الثانية فالنجمة خارج القوس، أي نستطيع تكرار الاختيار نفسه مرات كثيرة، فنركّب الكلمة من قطع صغيرة متتالية. عند الشرح ركّز على سؤال واحد: هل أستطيع تقطيع الكلمة إلى قطع مسموحة؟",
+ formal:"L1 = L(ab*c + d*)   |   L2 = L((ab*c + d)*)   |   Σ = {a, b, c, d}",
+ steps:[
+  ["نفهم القطعة الأولى ab*c","a b* c  ⇒  ac , abc , abbc , abbbc …","ماذا فعلنا؟ فككنا التعبير: يبدأ دائماً بـ a، ثم أي عدد من b (حتى صفر)، وينتهي حتماً بـ c. إذن لا توجد قطعة من هذا النوع تبدأ بـ d أبداً."],
+  ["نفهم القطعة الثانية d*","d*  ⇒  ε , d , dd , ddd …","ماذا فعلنا؟ النجمة على d وحدها تعني d مكررة صفر أو أكثر، فهذه القطعة لا تحتوي أي حرف آخر غير d."],
+  ["نختبر اللغة الأولى: اختيار واحد فقط","dabc = ? ab*c  ✗   |   dabc = ? d*  ✗","ماذا فعلنا؟ جرّبنا الاختيارين: الكلمة لا تطابق ab*c لأنها تبدأ بـ d، ولا تطابق d* لأن فيها a و b و c. وبما أنه لا يوجد تكرار للاختيار، فالنتيجة رفض: dabc ∉ L(ab*c + d*)."],
+  ["نختبر اللغة الثانية: التكرار مسموح","(ab*c + d)*  ⇒  قطعة، قطعة، قطعة …","ماذا فعلنا؟ لاحظنا أن النجمة خارج القوس الكبير، أي بعد كل قطعة نرجع ونختار من جديد: إما ab*c وإما d واحدة. هنا صار التقطيع ممكناً."],
+  ["نقطّع الكلمة فعلياً","dabc = (d)¹ (a b¹ c)¹","ماذا فعلنا؟ أخذنا أول حرف d كقطعة ثانية، وبقي abc وهو a ثم b واحدة ثم c أي قطعة أولى كاملة. لم يتبقَّ أي حرف، إذن dabc ∈ L((ab*c + d)*). هذه هي فكرة السؤال كلها: القوس مع النجمة يحوّل الاختيار الواحد إلى تركيب متكرر."]],
+ table:[["اللغة","معناها","dabc"],[["L(ab*c + d*)","اختيار واحد: ab*c أو d*","∉ مرفوضة ✗"],["L((ab*c + d)*)","تكرار الاختيار أي عدد من المرات","∈ مقبولة ✓  (d)(abc)"]]],
+ result:"dabc ∉ L(ab*c + d*)  |  dabc = (d)¹(ab¹c)¹ ∈ L((ab*c + d)*) ✓",
+ type:"re", alphabet:"abcd", hint:"جرّب أي كلمة من {a,b,c,d} وسيقطّعها المحرك إلى قطع ab*c أو d إن أمكن.",
+ examples:[{w:"dabc",ok:true},{w:"abc",ok:true},{w:"dd",ok:true},{w:"dab",ok:false},{w:"c",ok:false}],
+ machine:{name:"مخطط التقطيع (ab*c + d)*",kind:"re",start:"start",view:[1040,620],
+  states:[["start",120,310],["ab*c",410,150],["d",410,470],["repeat *",700,310],["accept",920,310,1]],
+  trans:[["start","ab*c","a b* c"],["start","d","d"],["ab*c","repeat *","قطعة كاملة"],["d","repeat *","قطعة كاملة"],
+         ["repeat *","ab*c","اختر من جديد"],["repeat *","d","اختر من جديد"],["repeat *","accept","ε (انتهت الكلمة)"],["start","accept","ε"]]}},
+
+/* ---------------- Q2 ---------------- */
+{id:2, sec:"القسم 2 — الملزمة 2: Grammars & Derivation", src:"Q2 | Example 1 — Lec 2, p.5",
+ title:"قواعد واشتقاق الكلمة 000#111",
+ formula:"G = ({A, B}, {0, 1, #}, A, P)    A → 0A1 | B ,   B → #",
+ key:["A , B = رموز غير طرفية (Non-terminals)","0 , 1 , # = رموز طرفية (Terminals)","A هي رمز البداية","كل تطبيق A→0A1 يضيف 0 يساراً و 1 يميناً"],
+ ask:"المطلوب أن نشتق الكلمة 000#111 من رمز البداية A باستعمال القواعد فقط، خطوة بعد خطوة، حتى تختفي كل الرموز غير الطرفية. الفكرة أن القاعدة A→0A1 تبني الكلمة من الخارج إلى الداخل: كل مرة نضيف صفراً في اليسار وواحداً في اليمين معاً، فيبقى عدد الأصفار مساوياً لعدد الواحدات دائماً، وفي المنتصف نضع # عن طريق B. انتبه لتصحيح خطأ الملزمة: الصيغة الوسيطة الصحيحة هي 000B111 وليست 000B11.",
+ formal:"G = (V, Σ, S, P) = ({A,B}, {0,1,#}, A, {A→0A1|B, B→#})   ⇒   L(G) = {0ⁿ#1ⁿ | n ≥ 0}",
+ steps:[
+  ["نبدأ من رمز البداية","A","ماذا فعلنا؟ بدأنا من A وحدها، وهي الصيغة الجملية الأولى. هدفنا الوصول إلى 000#111، أي ثلاثة أصفار وثلاثة واحدات، إذن نحتاج تطبيق A→0A1 ثلاث مرات."],
+  ["التطبيق الأول: صفر وواحد حول A","A ⇒ 0A1","ماذا فعلنا؟ استبدلنا A بـ 0A1، فظهر صفر يساراً وواحد يميناً وبقيت A في المنتصف لتكمل البناء."],
+  ["التطبيق الثاني","0A1 ⇒ 00A11","ماذا فعلنا؟ طبّقنا نفس القاعدة على A الداخلية، فصار عندنا صفران ووحيدان متناظران حول A."],
+  ["التطبيق الثالث: اكتمل العدد","00A11 ⇒ 000A111","ماذا فعلنا؟ للمرة الثالثة أضفنا 0 و 1، فاكتملت الأصفار الثلاثة والواحدات الثلاثة، ولم يبقَ إلا تحويل A الوسطى إلى #."],
+  ["نحوّل A إلى B ثم إلى #","000A111 ⇒ 000B111 ⇒ 000#111","ماذا فعلنا؟ استعملنا A→B (وهنا التصحيح: 000B111 بثلاثة واحدات)، ثم B→# فاختفت كل الرموز غير الطرفية ووصلنا للكلمة المطلوبة. إذن الكلمة تنتمي للغة، والشجرة في التنفيذ العملي تُرسم من الأعلى وتُقرأ أوراقها من اليسار لليمين فتعطي 000#111."]],
+ table:[["الخطوة","الصيغة الجملية","القاعدة"],[["0","A","البداية"],["1","0A1","A → 0A1"],["2","00A11","A → 0A1"],["3","000A111","A → 0A1"],["4","000B111","A → B"],["5","000#111","B → #"]]],
+ result:"A ⇒ 0A1 ⇒ 00A11 ⇒ 000A111 ⇒ 000B111 ⇒ 000#111  ✓",
+ type:"grammar", alphabet:"01#", hint:"جرّب 00#11 أو 0#1 (مقبولة) مقابل 00#1 أو 000111 (مرفوضة).",
+ examples:[{w:"000#111",ok:true},{w:"00#11",ok:true},{w:"#",ok:true},{w:"00#1",ok:false}],
+ grammar:{start:"A",prod:{A:["0A1","B"],B:["#"]}}},
+
+/* ---------------- Q3 ---------------- */
+{id:3, sec:"القسم 2 — الملزمة 2: Grammars & Derivation", src:"Q3 | Example 2 — Lec 2, p.6",
+ title:"بناء قواعد للغة aⁿbⁿ واشتقاق aabb",
+ formula:"L1 = {aⁿbⁿ | n ≥ 0}        G1 :  A → aAb | ε",
+ key:["n ≥ 0 يعني الكلمة الفارغة ε مسموحة","كل a يقابلها b واحدة","A في المنتصف هي ذاكرة العدّ"],
+ ask:"المطلوب هنا عكس السؤال السابق: اللغة معطاة بصيغة رياضية {aⁿbⁿ} وعلينا تصميم قواعد تولّدها بالضبط، لا أكثر ولا أقل، ثم اشتقاق مثال aabb. السر أن القاعدة A→aAb تضيف a و b معاً في كل مرة فلا يمكن أن يختل التوازن، والقاعدة A→ε توقف البناء وتمسح A عندما نكتفي، وهي التي تسمح أيضاً بالكلمة الفارغة لأن n تبدأ من صفر.",
+ formal:"G1 = ({A}, {a,b}, A, {A→aAb | ε})   ⇒   L(G1) = {aⁿbⁿ | n ≥ 0}",
+ steps:[
+  ["نقرأ اللغة جيداً","aⁿbⁿ :  ε , ab , aabb , aaabbb …","ماذا فعلنا؟ كتبنا أمثلة اللغة: كل الـ a أولاً ثم نفس العدد من الـ b، ولا توجد كلمة مثل aba أو aab."],
+  ["نصمم قاعدة البناء","A → aAb","ماذا فعلنا؟ جعلنا A تلفّ نفسها بـ a من اليسار و b من اليمين، فكل تطبيق يزيد العددين معاً بواحد ويحفظ التساوي تلقائياً."],
+  ["نصمم قاعدة الإيقاف","A → ε","ماذا فعلنا؟ بدون هذه القاعدة لن تنتهي A أبداً. بها نغلق المنتصف، وبها أيضاً نحصل على ε عندما نطبقها مباشرة (n=0)."],
+  ["نشتق aabb","A ⇒ aAb ⇒ aaAbb ⇒ aabb","ماذا فعلنا؟ طبّقنا قاعدة البناء مرتين لأن n=2، ثم مسحنا A بـ ε فظهرت aabb. الشجرة تُقرأ أوراقها a a b b."],
+  ["نتأكد أنه لا تولّد كلمات غريبة","aab ✗   abb ✗   ba ✗","ماذا فعلنا؟ تحققنا أن أي كلمة تولدها القواعد تبدأ بـ a وتنتهي بـ b وبعددين متساويين، لأن الإضافة دائماً زوجية متناظرة."]],
+ table:[["n","الكلمة","الاشتقاق"],[["0","ε","A ⇒ ε"],["1","ab","A ⇒ aAb ⇒ ab"],["2","aabb","A ⇒ aAb ⇒ aaAbb ⇒ aabb"],["3","aaabbb","A ⇒ aAb ⇒ aaAbb ⇒ aaaAbbb ⇒ aaabbb"]]],
+ result:"G1: A → aAb | ε   ،   aabb:  A ⇒ aAb ⇒ aaAbb ⇒ aabb ✓",
+ type:"grammar", alphabet:"ab", hint:"جرّب aaabbb أو ε (اترك الحقل فارغاً) مقابل aab.",
+ examples:[{w:"aabb",ok:true},{w:"ab",ok:true},{w:"",ok:true,label:"ε"},{w:"aab",ok:false}],
+ grammar:{start:"A",prod:{A:["aAb","ε"]}}},
+
+/* ---------------- Q4 ---------------- */
+{id:4, sec:"القسم 3 — الملزمة 3: DFA, NDFA and Conversion", src:"Q4 | Example — Lec 3, p.11–12",
+ title:"رسم DFA من جدول الانتقالات (a, b, *c)",
+ formula:"→a : 0→a , 1→b      b : 0→c , 1→a      *c : 0→b , 1→c",
+ key:["→ تعني حالة البداية a","* تعني حالة القبول c","من كل حالة سهم لكل رمز: 0 و 1","حروف صغيرة a , b , c"],
+ ask:"المطلوب تحويل جدول الانتقالات إلى رسم DFA: ثلاث حالات a و b و c، البداية a والقبول c وحدها. في DFA لا يوجد اختيار ولا تخمين: من كل حالة يخرج سهم واحد بالضبط لكل رمز من الأبجدية {0,1}، لذلك مسار أي كلمة محدد سلفاً، ونحكم بالقبول فقط إذا انتهينا في c بعد قراءة الكلمة كاملة. عند الرسم انتبه أن حلقة c على نفسها عند قراءة 1 توضع أسفل/يمين بعيداً عن سهمي 0 حتى لا تتداخل التسميات.",
+ formal:"M = (Q, Σ, δ, q0, F) = ({a,b,c}, {0,1}, δ, a, {c})",
+ steps:[
+  ["نرسم الحالات ونعلّم البداية والقبول","→ a      b      *c  (دائرة مزدوجة)","ماذا فعلنا؟ وضعنا سهم بداية قبل a، ورسمنا c بدائرة مزدوجة لأنها حالة القبول الوحيدة."],
+  ["انتقالات a","δ(a,0)=a   ،   δ(a,1)=b","ماذا فعلنا؟ من a: الصفر يبقينا في a (حلقة ذاتية)، والواحد ينقلنا إلى b."],
+  ["انتقالات b","δ(b,0)=c   ،   δ(b,1)=a","ماذا فعلنا؟ من b: الصفر يصل بنا لحالة القبول c، والواحد يرجعنا إلى a. لاحظ سهم العودة b→a الذي سيضيء بالأحمر ويرجع عليه المؤشر أثناء المحاكاة."],
+  ["انتقالات c","δ(c,0)=b   ،   δ(c,1)=c","ماذا فعلنا؟ حتى حالة القبول لها انتقالات: الصفر يخرجنا منها إلى b، والواحد يبقينا فيها. القبول يُحسم فقط عند نهاية الكلمة."],
+  ["نختبر مثالاً","10 :  a --1--> b --0--> c ✓","ماذا فعلنا؟ تتبعنا الكلمة رمزاً رمزاً، انتهينا في c فهي مقبولة. جرّب في التنفيذ العملي 01 وستنتهي في b فتُرفض."]],
+ table:[["δ","0","1"],[["→ a","a","b"],["b","c","a"],["* c","b","c"]]],
+ result:"DFA بثلاث حالات، البداية a والقبول c فقط، ومسار كل كلمة وحيد ومحدد.",
+ type:"machine", alphabet:"01", hint:"أي كلمة من {0,1}: تُقبل فقط إذا انتهى المسار في c.",
+ examples:[{w:"10",ok:true},{w:"101",ok:true},{w:"01",ok:false},{w:"0",ok:false}],
+ machine:{name:"DFA",kind:"dfa",start:"a",view:[1040,620],
+  states:[["a",180,310],["b",520,310],["c",860,310,1]],
+  trans:[["a","a","0"],["a","b","1"],["b","c","0"],["b","a","1"],["c","b","0"],["c","c","1"]]}},
+
+/* ---------------- Q5 ---------------- */
+{id:5, sec:"القسم 3 — الملزمة 3: DFA, NDFA and Conversion", src:"Q5 | Example 1 — Lec 3, p.14–15",
+ title:"تحويل NDFA إلى DFA مكافئ (4 حالات فقط)",
+ formula:"NDFA: q0--a-->q0 , q0--a-->q1 , q1--b-->*q2 , *q2--b-->*q2     ⇒     RE = a+b+",
+ key:["التصحيح: DFA فيه 4 حالات فقط وليس 6","Ø = الحالة الميتة (Dead State)","[q0,q1] = مجموعة حالات NDFA معاً","a+b+ = a واحدة على الأقل ثم b واحدة على الأقل"],
+ ask:"المطلوب تحويل NDFA فيه تخمين (من q0 عند قراءة a نستطيع البقاء أو الانتقال إلى q1) إلى DFA مكافئ بدون تخمين، بطريقة المجموعات الجزئية Subset Construction: كل حالة في DFA هي مجموعة من حالات NDFA التي يمكن أن نكون فيها معاً. التصحيح المهم أن الناتج 4 حالات فقط: [q0] و [q0,q1] و [q2] و Ø، لأن بقية المجموعات لا تظهر أبداً أثناء البناء. اللغة في النهاية بسيطة: a+b+.",
+ formal:"NDFA: Q={q0,q1,q2}, Σ={a,b}, F={q2}   ⇒   DFA: {[q0],[q0,q1],[q2],Ø}, F={[q2]}",
+ steps:[
+  ["نفهم تخمين NDFA","q0 --a--> q0  و  q0 --a--> q1","ماذا فعلنا؟ حددنا موضع عدم الحتمية: عند a من q0 يوجد خياران. فكرة التحويل أن نتتبع الخيارين معاً بدل اختيار واحد."],
+  ["نبدأ بمجموعة البداية","→ [q0] :  a→[q0,q1] ,  b→Ø","ماذا فعلنا؟ من [q0] عند a نصل إلى q0 و q1 معاً فتصبح حالة جديدة [q0,q1]، وعند b لا يوجد انتقال فنذهب للحالة الميتة Ø."],
+  ["نعالج [q0,q1]"," [q0,q1] :  a→[q0,q1] ,  b→[q2]","ماذا فعلنا؟ جمعنا انتقالات q0 و q1: عند a نبقى [q0,q1]، وعند b تصل q1 إلى q2 وهي حالة قبول، إذن [q2] حالة قبول في DFA."],
+  ["نعالج [q2] و Ø ونغلق الجدول","*[q2] : a→Ø , b→[q2]    |    Ø : a→Ø , b→Ø","ماذا فعلنا؟ لم تظهر أي مجموعة جديدة، فتوقفنا عند 4 حالات فقط. هذا هو التصحيح: لا نرسم المجموعات التي لا نصل إليها أبداً."],
+  ["نستخرج اللغة ونختبر","RE = a+b+   |   aabbb ✓   abab ✗","ماذا فعلنا؟ قرأنا اللغة من الرسم: a واحدة على الأقل ثم b واحدة على الأقل ولا رجوع لـ a. كلمة abab تُرفض لأن a الثانية بعد b ترمي بنا إلى Ø."]],
+ table:[["δ DFA","a","b"],[["→ [q0]","[q0,q1]","Ø"],["[q0,q1]","[q0,q1]","[q2]"],["* [q2]","Ø","[q2]"],["Ø","Ø","Ø"]]],
+ result:"DFA المكافئ 4 حالات فقط، واللغة RE = a+b+ ، aabbb مقبولة و abab مرفوضة.",
+ type:"machine", alphabet:"ab", hint:"المحاكاة على DFA المكافئ. جرّب aabbb و abab وأي كلمة من {a,b}.",
+ examples:[{w:"aabbb",ok:true},{w:"ab",ok:true},{w:"abab",ok:false},{w:"aaa",ok:false}],
+ machines:[
+  {name:"DFA المكافئ (4 حالات)",kind:"dfa",start:"[q0]",view:[1040,620],
+   states:[["[q0]",150,310,0,"",72],["[q0,q1]",420,310,0,"",84],["[q2]",700,310,1,"",72],["Ø",920,310,0,"",52]],
+   trans:[["[q0]","[q0,q1]","a"],["[q0]","Ø","b"],["[q0,q1]","[q0,q1]","a"],["[q0,q1]","[q2]","b"],["[q2]","Ø","a"],["[q2]","[q2]","b"],["Ø","Ø","a"],["Ø","Ø","b"]]},
+  {name:"NDFA الأصلي",kind:"nfa",start:"q0",view:[1040,620],
+   states:[["q0",200,310],["q1",520,310],["q2",840,310,1]],
+   trans:[["q0","q0","a"],["q0","q1","a"],["q1","q2","b"],["q2","q2","b"]]}]},
+
+/* ---------------- Q6 ---------------- */
+{id:6, sec:"القسم 3 — الملزمة 3: DFA, NDFA and Conversion", src:"Q6 | HW 4 — Lec 3, p.17",
+ title:"تحويل NDFA (p,q,r,*s) إلى DFA من 8 حالات",
+ formula:"→p:({p,q},{p})   q:({r},{r})   r:({s},Ø)   *s:({s},{s})",
+ key:["*s بحرف صغير وهي حالة القبول","كل حالة DFA تحتوي s تكون قبولاً","الحالات بيضوية عريضة حتى لا يخرج النص","8 حالات تظهر فعلياً أثناء البناء"],
+ ask:"المطلوب نفس طريقة السؤال السابق لكن على NDFA أكبر: أربع حالات p و q و r و s والقبول s. نبني DFA بالمجموعات الجزئية انطلاقاً من [p]، وكلما ظهرت مجموعة جديدة نعالجها، حتى نغلق الجدول عند 8 حالات. القاعدة الذهبية للقبول: أي مجموعة تحتوي s هي حالة قبول في DFA لأن NDFA كان يستطيع أن يكون في s. عند الرسم نستعمل أشكالاً بيضوية عريضة في صفين حتى لا تتداخل تسميات 0 و 1 ولا يخرج النص.",
+ formal:"NDFA: Q={p,q,r,s}, Σ={0,1}, start=p, F={s}  ⇒  DFA: 8 subsets, F = كل مجموعة فيها s",
+ steps:[
+  ["نبدأ من [p]","→[p] : 0→[p,q] , 1→[p]","ماذا فعلنا؟ من p عند 0 نصل p و q معاً، وعند 1 نبقى p وحدها. ظهرت مجموعة جديدة واحدة هي [p,q]."],
+  ["نعالج [p,q]"," [p,q] : 0→[p,q,r] , 1→[p,r]","ماذا فعلنا؟ جمعنا انتقالات p و q معاً لكل رمز، فظهرت مجموعتان جديدتان نضيفهما لقائمة الانتظار."],
+  ["نكمل البناء مستوى بعد مستوى","[p,q,r]:0→[p,q,r,s],1→[p,r]  |  [p,r]:0→[p,q,s],1→[p]","ماذا فعلنا؟ واصلنا بنفس القاعدة: اتحاد انتقالات كل الحالات داخل المجموعة. لاحظ ظهور s داخل مجموعتين، فهما حالتا قبول."],
+  ["نعالج مجموعات القبول","*[p,q,r,s] , *[p,q,s] , *[p,r,s] , *[p,s]","ماذا فعلنا؟ عالجنا المجموعات الأربع المحتوية على s، فلم تظهر مجموعة جديدة خارج الثماني، وبذلك أُغلق الجدول واكتمل DFA."],
+  ["نتحقق من القبول","أي مجموعة فيها s = قبول *","ماذا فعلنا؟ علّمنا الحالات الأربع الأخيرة كقبول. جرّب في المحاكاة 000 وستصل إلى [p,q,r,s] فتُقبل، وجرّب 1 وستبقى في [p] فتُرفض."]],
+ table:[["δ DFA","0","1"],[["→ [p]","[p,q]","[p]"],["[p,q]","[p,q,r]","[p,r]"],["[p,q,r]","[p,q,r,s]","[p,r]"],["[p,r]","[p,q,s]","[p]"],["* [p,q,r,s]","[p,q,r,s]","[p,r,s]"],["* [p,q,s]","[p,q,r,s]","[p,r,s]"],["* [p,r,s]","[p,q,s]","[p,s]"],["* [p,s]","[p,q,s]","[p,s]"]]],
+ result:"DFA من 8 حالات، والقبول لكل مجموعة تحتوي s.",
+ type:"machine", alphabet:"01", hint:"المحاكاة على DFA ذي الثماني حالات. جرّب 000 و 0001 و 1.",
+ examples:[{w:"000",ok:true},{w:"0001",ok:true},{w:"1",ok:false},{w:"10",ok:false}],
+ machines:[
+  {name:"DFA المكافئ (8 حالات)",kind:"dfa",start:"[p]",view:[1060,640],
+   states:[["[p]",130,165,0,"",62],["[p,q]",385,165,0,"",78],["[p,q,r]",665,165,0,"",92],["[p,r]",925,165,0,"",78],
+           ["[p,q,r,s]",150,475,1,"",102],["[p,q,s]",425,475,1,"",88],["[p,r,s]",690,475,1,"",88],["[p,s]",925,475,1,"",72]],
+   trans:[["[p]","[p,q]","0"],["[p]","[p]","1"],["[p,q]","[p,q,r]","0"],["[p,q]","[p,r]","1"],
+          ["[p,q,r]","[p,q,r,s]","0"],["[p,q,r]","[p,r]","1"],["[p,r]","[p,q,s]","0"],["[p,r]","[p]","1"],
+          ["[p,q,r,s]","[p,q,r,s]","0"],["[p,q,r,s]","[p,r,s]","1"],["[p,q,s]","[p,q,r,s]","0"],["[p,q,s]","[p,r,s]","1"],
+          ["[p,r,s]","[p,q,s]","0"],["[p,r,s]","[p,s]","1"],["[p,s]","[p,q,s]","0"],["[p,s]","[p,s]","1"]]},
+  {name:"NDFA الأصلي",kind:"nfa",start:"p",view:[1040,620],
+   states:[["p",150,310],["q",400,150],["r",650,310],["s",900,310,1]],
+   trans:[["p","p","0"],["p","p","1"],["p","q","0"],["q","r","0"],["q","r","1"],["r","s","0"],["s","s","0"],["s","s","1"]]}]},
+
+/* ---------------- Q7 ---------------- */
+{id:7, sec:"القسم 4 — الملزمة 4: FA as an Acceptor", src:"Q7 | Example 3 — Lec 4, p.15",
+ title:"DFA يقبل عدداً زوجياً من الأصفار والواحدات",
+ formula:"→*q0:(q1,q2)   q1:(q0,q3)   q2:(q3,q0)   q3:(q2,q1)",
+ key:["q0: زوجي 0 وزوجي 1 (قبول)","q1: فردي 0 وزوجي 1","q2: زوجي 0 وفردي 1","q3: فردي 0 وفردي 1"],
+ ask:"المطلوب تصميم DFA يتذكر شيئين معاً أثناء القراءة: هل عدد الأصفار حتى الآن زوجي أم فردي، وهل عدد الواحدات زوجي أم فردي. لكل معلومة احتمالان، فيكون المجموع 2×2 = 4 حالات، كل حالة تمثل تركيبة واحدة. القبول فقط في q0 لأنها التركيبة الوحيدة (زوجي، زوجي). كل 0 يقلب زوجية الأصفار فقط، وكل 1 يقلب زوجية الواحدات فقط، ومن هذه الفكرة يُبنى الجدول كاملاً بدون حفظ. انتبه لتصحيح الملزمة: 1000 تنتهي في q3 مرفوضة.",
+ formal:"M = ({q0,q1,q2,q3}, {0,1}, δ, q0, {q0})   |   L = {w : |w|₀ زوجي و |w|₁ زوجي}",
+ steps:[
+  ["نعرّف معنى كل حالة","q0=(ز,ز)*  q1=(ف,ز)  q2=(ز,ف)  q3=(ف,ف)","ماذا فعلنا؟ سمّينا الحالات بمعناها قبل رسم أي سهم، فصار بناء الانتقالات منطقياً: الحالة تخبرنا بزوجية العددين معاً."],
+  ["انتقالات q0","δ(q0,0)=q1 , δ(q0,1)=q2","ماذا فعلنا؟ من (زوجي،زوجي): صفر يجعل الأصفار فردية فنذهب q1، وواحد يجعل الواحدات فردية فنذهب q2."],
+  ["انتقالات q1 و q2","q1: 0→q0 , 1→q3   |   q2: 0→q3 , 1→q0","ماذا فعلنا؟ قلبنا الزوجية المناسبة فقط: في q1 صفر ثانٍ يعيد الأصفار زوجية فنرجع q0 (سهم عودة)، وواحد يجعل الاثنين فرديين فنذهب q3."],
+  ["انتقالات q3","q3: 0→q2 , 1→q1","ماذا فعلنا؟ من (فردي،فردي) أي رمز يصلح زوجية واحدة ويترك الأخرى فردية، فلا نصل q0 بخطوة واحدة من q3 أبداً."],
+  ["نختبر الأمثلة المصححة","01→q3 ✗ | 1000→q3 ✗ | 0000→q0 ✓ | 111→q2 ✗ | 110101→q0 ✓","ماذا فعلنا؟ تتبعنا كل مثال وعددنا: 1000 فيها ثلاثة أصفار وواحد واحد، الاثنان فرديان إذن q3 رفض، وهذا تصحيح خطأ الملزمة."]],
+ table:[["δ","0","1","المعنى"],[["→* q0","q1","q2","زوجي 0 ، زوجي 1"],["q1","q0","q3","فردي 0 ، زوجي 1"],["q2","q3","q0","زوجي 0 ، فردي 1"],["q3","q2","q1","فردي 0 ، فردي 1"]]],
+ result:"القبول في q0 فقط: 0000 و 110101 مقبولة، و 01 و 1000 و 111 مرفوضة.",
+ type:"machine", alphabet:"01", hint:"جرّب 110101 و 1000 وأي كلمة، وعدّ الأصفار والواحدات بنفسك للمقارنة.",
+ examples:[{w:"0000",ok:true},{w:"110101",ok:true},{w:"01",ok:false},{w:"1000",ok:false},{w:"111",ok:false}],
+ machine:{name:"DFA الزوجية",kind:"dfa",start:"q0",view:[1040,640],
+  states:[["q0",230,170,1],["q1",790,170],["q2",230,480],["q3",790,480]],
+  trans:[["q0","q1","0"],["q0","q2","1"],["q1","q0","0"],["q1","q3","1"],["q2","q3","0"],["q2","q0","1"],["q3","q2","0"],["q3","q1","1"]]}},
+
+/* ---------------- Q8 ---------------- */
+{id:8, sec:"القسم 4 — الملزمة 4: FA as an Acceptor", src:"Q8 | HW 1 — Lec 4, p.17",
+ title:"NFA يقبل الكلمات المنتهية بـ 01",
+ formula:"→q0:(0→{q0,q1}, 1→{q0})    q1:(0→Ø, 1→{q2})    *q2:(Ø, Ø)        RE = (0+1)*01",
+ key:["q0 يخمّن: هل هذا الصفر بداية النهاية؟","q1 تعني: رأينا 0 وننتظر 1","q2 قبول ولا خروج منها","Ø تعني لا انتقال على هذا المسار"],
+ ask:"المطلوب NFA يقبل كل كلمة تنتهي بـ 01 مهما كان قبلها. حيلة NFA هنا هي التخمين: نبقى في q0 نقرأ أي شيء، وعند كل صفر نخمّن أنه قد يكون صفر النهاية فننتقل أيضاً إلى q1، فإذا جاء بعده 1 وصلنا q2 وقُبلت الكلمة، وإذا لم يكن هو الصفر الصحيح يموت ذلك المسار لكن مسار البقاء في q0 يستمر. يكفي نجاح مسار واحد للقبول، وهذا هو الفرق الجوهري عن DFA.",
+ formal:"NFA: Q={q0,q1,q2}, Σ={0,1}, start=q0, F={q2}   |   L = (0+1)*01",
+ steps:[
+  ["حالة الانتظار q0","δ(q0,0)={q0,q1} , δ(q0,1)={q0}","ماذا فعلنا؟ جعلنا q0 تقرأ كل شيء وتبقى، لكن عند الصفر تتفرع نسخة ثانية إلى q1 على سبيل التخمين."],
+  ["حالة الترقّب q1","δ(q1,1)={q2} , δ(q1,0)=Ø","ماذا فعلنا؟ q1 لا تقبل إلا 1 مباشرة بعد الصفر المخمَّن، وأي صفر آخر يقتل هذا المسار فقط."],
+  ["حالة القبول q2","*q2 : لا انتقالات خارجة","ماذا فعلنا؟ إذا وصلنا q2 وانتهت الكلمة قُبلت، أما إذا بقيت رموز بعدها فالمسار يموت لأن 01 لم تعد في النهاية."],
+  ["نستخرج التعبير المنتظم","RE = (0+1)*01","ماذا فعلنا؟ ترجمنا الفكرة: أي شيء (0+1)* ثم 01 في النهاية حتماً."],
+  ["نختبر","1101 ✓   01 ✓   010 ✗ (تنتهي بـ 10)","ماذا فعلنا؟ في 1101 ينجح تخمين الصفر الأخير، أما 010 فكل مساراتها تموت أو تنتهي خارج q2 فتُرفض. المحاكاة تعرض مجموعة الحالات النشطة معاً في كل خطوة."]],
+ table:[["δ","0","1"],[["→ q0","{q0,q1}","{q0}"],["q1","Ø","{q2}"],["* q2","Ø","Ø"]]],
+ result:"RE = (0+1)*01 — القبول إذا نجح مسار تخمين واحد على الأقل وانتهى في q2.",
+ type:"machine", alphabet:"01", hint:"جرّب 1101 و 010 و 00100، ولاحظ مجموعة الحالات النشطة يساراً.",
+ examples:[{w:"1101",ok:true},{w:"01",ok:true},{w:"010",ok:false},{w:"00100",ok:false}],
+ machine:{name:"NFA",kind:"nfa",start:"q0",view:[1040,620],
+  states:[["q0",190,310],["q1",520,310],["q2",850,310,1]],
+  trans:[["q0","q0","0"],["q0","q0","1"],["q0","q1","0"],["q1","q2","1"]]}},
+
+/* ---------------- Q9 ---------------- */
+{id:9, sec:"القسم 4 — الملزمة 4: FA as an Acceptor", src:"Q9 | HW 4 — Lec 4, p.17",
+ title:"استخراج RE من رسمين DFA: (a+b)+ و a*b",
+ formula:"DFA(1) ⇒ (a+b)+        DFA(2) ⇒ a*b",
+ key:["تصحيح الأس: + وليس * في الرسم الأول","(a+b)+ = أي كلمة غير فارغة","a*b = أصفار a ثم b واحدة أخيرة","q2 في الثاني حالة ميتة"],
+ ask:"المطلوب عكس المعتاد: الرسمان معطيان وعلينا قراءة اللغة وكتابتها كتعبير منتظم. في الرسم الأول كل الحالات عدا البداية قبول ولا توجد حالة ميتة، فكل كلمة غير فارغة تُقبل، لذلك الأس + وليس * لأن * تسمح بالكلمة الفارغة والبداية هنا ليست قبولاً، وهذا هو التصحيح. في الرسم الثاني نبقى في q0 مع a، وعند أول b ننتقل لقبول q1، وأي رمز بعدها يرمينا للحالة الميتة q2، فاللغة a*b بالضبط.",
+ formal:"DFA(1): F={q1,q2} ⇒ L=(a+b)+   |   DFA(2): F={q1} ⇒ L=a*b",
+ steps:[
+  ["نقرأ الرسم الأول: أين القبول؟","q0 --a--> *q1 , q0 --b--> *q2","ماذا فعلنا؟ لاحظنا أن أول رمز مهما كان ينقلنا لحالة قبول، فلا توجد كلمة من رمز واحد مرفوضة."],
+  ["نكمل الرسم الأول","*q1: b→q1 , a→q2   |   *q2: a,b→q2","ماذا فعلنا؟ بعد الرمز الأول نبقى دائماً داخل حالات قبول، فكل الكلمات غير الفارغة مقبولة."],
+  ["لماذا + وليس *؟","(a+b)+  ≠  (a+b)*","ماذا فعلنا؟ النجمة تسمح بالكلمة الفارغة ε، لكن q0 ليست قبولاً فـ ε مرفوضة، إذن الصحيح + أي مرة واحدة على الأقل."],
+  ["نقرأ الرسم الثاني","q0: a→q0 , b→*q1   |   *q1: a,b→q2   |   q2: a,b→q2","ماذا فعلنا؟ تتبعنا المسار الوحيد للقبول: أي عدد من a في q0، ثم b واحدة إلى q1، ثم يجب أن تنتهي الكلمة فوراً وإلا سقطنا في q2 الميتة."],
+  ["نكتب اللغة الثانية","RE = a*b   |   aaab ✓  b ✓  aba ✗  aaa ✗","ماذا فعلنا؟ ترجمنا المسار: a صفر أو أكثر ثم b واحدة أخيرة. بدّل بين الرسمين من قائمة اختيار الآلة في التنفيذ العملي وجرّب نفس الكلمة عليهما."]],
+ table:[["الرسم","البداية","القبول","RE"],[["DFA (1)","q0","q1 , q2","(a+b)+"],["DFA (2)","q0","q1","a*b"]]],
+ result:"DFA(1) لغته (a+b)+ وليس (a+b)* ، و DFA(2) لغته a*b.",
+ type:"machine", alphabet:"ab", hint:"بدّل الآلة من القائمة أعلاه: الأولى تقبل كل غير فارغة، الثانية a*b فقط.",
+ examples:[{w:"abba",ok:true},{w:"b",ok:true},{w:"",ok:false,label:"ε"},{w:"aba",ok:true}],
+ machines:[
+  {name:"DFA (1) — (a+b)+",kind:"dfa",start:"q0",view:[1040,620],
+   states:[["q0",190,310],["q1",540,170,1],["q2",850,420,1]],
+   trans:[["q0","q1","a"],["q0","q2","b"],["q1","q1","b"],["q1","q2","a"],["q2","q2","a"],["q2","q2","b"]]},
+  {name:"DFA (2) — a*b",kind:"dfa",start:"q0",view:[1040,620],
+   states:[["q0",190,310],["q1",540,310,1],["q2",850,310]],
+   trans:[["q0","q0","a"],["q0","q1","b"],["q1","q2","a"],["q1","q2","b"],["q2","q2","a"],["q2","q2","b"]]}]},
+
+/* ---------------- Q10 ---------------- */
+{id:10, sec:"القسم 5 — الملزمة 5: Moore Machine", src:"Q10 | HW — Lec 5, p.24",
+ title:"آلة Moore تعدّ المقطع aab",
+ formula:"→q0/0:(q1,q0)   q1/0:(q2,q0)   q2/0:(q2,q3)   q3/1:(q1,q0)",
+ key:["الخرج مكتوب على الحالة: q/خرج","q3/1 تعني اكتمل aab الآن","الخرج يبدأ من حالة البداية قبل أي دخل","الحالات تتذكر أطول بادئة مطابقة"],
+ ask:"المطلوب آلة Moore تراقب الدخل وتطبع 1 كلما اكتمل المقطع aab، و 0 في غير ذلك. في Moore الخرج مرتبط بالحالة نفسها لا بالانتقال، لذلك نكتب q3/1 لأن الوصول إلى q3 يعني أن آخر ثلاثة رموز هي aab. الحالات الأربع تتذكر كم حرفاً من بداية المقطع طابقنا حتى الآن: لا شيء، a، aa، أو اكتمل aab. وانتبه أن خرج حالة البداية يُطبع قبل قراءة أي رمز، فيكون طول الخرج = طول الدخل + 1.",
+ formal:"Moore: Q={q0,q1,q2,q3}, Σ={a,b}, Δ={0,1}, λ(q3)=1 وباقي الحالات 0",
+ steps:[
+  ["معنى كل حالة","q0/0=لا شيء  q1/0=رأينا a  q2/0=رأينا aa  q3/1=اكتمل aab","ماذا فعلنا؟ عرّفنا الحالات بما تتذكره من بداية المقطع aab، فصارت الانتقالات بديهية."],
+  ["انتقالات q0 و q1","q0: a→q1 , b→q0   |   q1: a→q2 , b→q0","ماذا فعلنا؟ من q1 إذا جاء b انكسرت المطابقة ورجعنا للصفر، لأن ba لا تبدأ المقطع."],
+  ["انتقالات q2 المهمة","q2: a→q2 , b→q3","ماذا فعلنا؟ عند aa إذا جاءت a ثالثة نبقى q2 لأن آخر حرفين ما زالا aa وقد يأتي b بعدهما، وإذا جاء b اكتمل aab فذهبنا q3 وطبعنا 1."],
+  ["الخروج من q3 دون فقدان التداخل","q3: a→q1 , b→q0","ماذا فعلنا؟ بعد اكتمال aab، حرف a جديد قد يبدأ مقطعاً جديداً فنذهب q1، أما b فلا يبدأ شيئاً فنرجع q0. بهذا نعدّ المقاطع المتداخلة أيضاً."],
+  ["نختبر الأمثلة","abaab ⇒ 000001   |   aabaabaaababaab ⇒ 0001001000100001 (أربع واحدات)","ماذا فعلنا؟ تتبعنا الدخل وطبعنا خرج كل حالة نزورها بدءاً من q0. لاحظ في المثال الطويل أن عدد الواحدات 4 أي ظهر aab أربع مرات."]],
+ table:[["الحالة / الخرج","a","b"],[["→ q0 / 0","q1","q0"],["q1 / 0","q2","q0"],["q2 / 0","q2","q3"],["q3 / 1","q1","q0"]]],
+ result:"abaab خرجها 000001 ، و aabaabaaababaab خرجها 0001001000100001 وفيها أربع واحدات.",
+ type:"machine", alphabet:"ab", hint:"أي كلمة من {a,b} وسيُبنى شريط الخرج رمزاً برمز. الخرج يبدأ بخرج q0.",
+ examples:[{w:"abaab",ok:true},{w:"aabaabaaababaab",ok:true},{w:"aaab",ok:true},{w:"ababa",ok:true}],
+ machine:{name:"Moore — عدّ aab",kind:"moore",start:"q0",view:[1040,620],
+  states:[["q0",160,310,0,"0"],["q1",420,310,0,"0"],["q2",680,310,0,"0"],["q3",920,310,0,"1"]],
+  trans:[["q0","q1","a"],["q0","q0","b"],["q1","q2","a"],["q1","q0","b"],["q2","q2","a"],["q2","q3","b"],["q3","q1","a"],["q3","q0","b"]]}},
+
+/* ---------------- Q11 ---------------- */
+{id:11, sec:"القسم 5 — الملزمة 5: Moore Machine", src:"Q11 | HW 1 — Lec 5, p.27",
+ title:"آلة Moore تطبع 1 عند aa أو bb",
+ formula:"→q0/0:(q1,q2)   q1/0:(q3,q2)   q2/0:(q1,q4)   q3/1:(q3,q2)   q4/1:(q1,q4)",
+ key:["q1 = آخر رمز a واحد","q2 = آخر رمز b واحد","q3/1 = آخر رمزين aa","q4/1 = آخر رمزين bb"],
+ ask:"المطلوب آلة Moore تطبع 1 إذا كان آخر رمزين متطابقين aa أو bb، وتطبع 0 غير ذلك. لذلك تحتاج الآلة أن تتذكر الرمز السابق: q1 تعني السابق a و q2 تعني السابق b، و q3 و q4 هما حالتا التطابق وخرجهما 1. حالة البداية q0 خرجها 0 لأنه لا يوجد رمزان بعد. الفكرة العامة: الحالة = ذاكرة قصيرة عن آخر ما قرأناه.",
+ formal:"Moore: Q={q0..q4}, Σ={a,b}, Δ={0,1}, λ(q3)=λ(q4)=1 والباقي 0",
+ steps:[
+  ["معنى الحالات","q0/0 بداية  q1/0 آخره a  q2/0 آخره b  q3/1 آخره aa  q4/1 آخره bb","ماذا فعلنا؟ سمّينا كل حالة بآخر رمز أو رمزَين، فأصبحنا نعرف وجهة كل انتقال دون تخمين."],
+  ["من البداية q0","q0: a→q1 , b→q2","ماذا فعلنا؟ أول رمز لا يكوّن زوجاً بعد، فقط نسجّله في الذاكرة q1 أو q2 والخرج يبقى 0."],
+  ["من q1 و q2","q1: a→q3/1 , b→q2   |   q2: a→q1 , b→q4/1","ماذا فعلنا؟ إذا تكرر نفس الرمز ذهبنا لحالة خرجها 1، وإذا اختلف انتقلنا لذاكرة الرمز الجديد."],
+  ["من حالتي التطابق","q3: a→q3 , b→q2   |   q4: a→q1 , b→q4","ماذا فعلنا؟ ثالث a على التوالي يبقينا في aa فنطبع 1 مرة أخرى، أما b فيكسر التطابق ونرجع لذاكرة b واحدة."],
+  ["نختبر abba","q0/0 →a q1/0 →b q2/0 →b q4/1 →a q1/0  ⇒  الخرج 00010","ماذا فعلنا؟ طبعنا خرج البداية أولاً فصار 00010، وبدون خرج البداية يكون 0010. الواحد ظهر عند bb في المنتصف فقط."]],
+ table:[["الحالة / الخرج","a","b"],[["→ q0 / 0","q1","q2"],["q1 / 0","q3","q2"],["q2 / 0","q1","q4"],["q3 / 1","q3","q2"],["q4 / 1","q1","q4"]]],
+ result:"abba خرجها 00010 مع خرج البداية، و 0010 بدونه.",
+ type:"machine", alphabet:"ab", hint:"جرّب abba و aaabbb و ababab ولاحظ شريط الخرج.",
+ examples:[{w:"abba",ok:true},{w:"aaabbb",ok:true},{w:"ababab",ok:true}],
+ machine:{name:"Moore — aa / bb",kind:"moore",start:"q0",view:[1040,640],
+  states:[["q0",140,320,0,"0"],["q1",420,160,0,"0"],["q2",420,480,0,"0"],["q3",800,160,0,"1"],["q4",800,480,0,"1"]],
+  trans:[["q0","q1","a"],["q0","q2","b"],["q1","q3","a"],["q1","q2","b"],["q2","q1","a"],["q2","q4","b"],["q3","q3","a"],["q3","q2","b"],["q4","q1","a"],["q4","q4","b"]]}},
+
+/* ---------------- Q12 ---------------- */
+{id:12, sec:"القسم 5 — الملزمة 5: Moore Machine", src:"Q12 | HW 2 — Lec 5, p.27",
+ title:"آلة Moore: A عند 10 و B عند 11 و C غير ذلك",
+ formula:"→q0/C:(q0,q1)   q1/C:(q2,q3)   q2/A:(q0,q1)   q3/B:(q2,q3)",
+ key:["q1 = الرمز السابق 1","q2/A = آخر رمزين 10","q3/B = آخر رمزين 11","C = أي حالة أخرى"],
+ ask:"المطلوب آلة Moore بخرج ثلاثي الحروف: تطبع A إذا انتهى ما قرأناه بـ 10، و B إذا انتهى بـ 11، و C في غير ذلك. الذاكرة المطلوبة هي الرمز السابق فقط: q1 تعني السابق 1 وننتظر الرمز التالي لنقرر بين A و B، أما q0 فتعني السابق 0 أو البداية. لاحظ أن الانتقالات من q2 تشبه q0 ومن q3 تشبه q1، لأن ما يهم بعد طباعة الحرف هو الرمز الأخير فقط.",
+ formal:"Moore: Q={q0,q1,q2,q3}, Σ={0,1}, Δ={A,B,C}, λ=(C,C,A,B)",
+ steps:[
+  ["معنى الحالات","q0/C سابق 0  q1/C سابق 1  q2/A انتهى 10  q3/B انتهى 11","ماذا فعلنا؟ ربطنا كل حالة بآخر رمز أو رمزَين، والخرج مكتوب على الحالة كما في Moore."],
+  ["من q0","q0: 0→q0 , 1→q1","ماذا فعلنا؟ الأصفار المتتالية لا تصنع 10 ولا 11 فتبقى C، وأول 1 يضعنا في وضع الانتظار q1."],
+  ["من q1 نقرر","q1: 0→q2/A , 1→q3/B","ماذا فعلنا؟ هذا هو قلب السؤال: بعد 1، الصفر يكمل 10 فنطبع A، والواحد يكمل 11 فنطبع B."],
+  ["بعد الطباعة نكمل بالذاكرة","q2: 0→q0 , 1→q1   |   q3: 0→q2 , 1→q3","ماذا فعلنا؟ من q2 آخر رمز 0 فنتصرف مثل q0، ومن q3 آخر رمز 1 فصفر بعده يصنع 10 جديدة وواحد يبقينا 11."],
+  ["نختبر 11010","C →1 C →1 B →0 A →1 C →0 A  ⇒  CCBACA","ماذا فعلنا؟ بدأنا بخرج البداية C ثم طبعنا بعد كل رمز، فظهر B عند 11 و A عند كل 10."]],
+ table:[["الحالة / الخرج","0","1"],[["→ q0 / C","q0","q1"],["q1 / C","q2","q3"],["q2 / A","q0","q1"],["q3 / B","q2","q3"]]],
+ result:"11010 خرجها CCBACA مع خرج حالة البداية.",
+ type:"machine", alphabet:"01", hint:"جرّب 11010 و 1011 وأي سلسلة ثنائية.",
+ examples:[{w:"11010",ok:true},{w:"1011",ok:true},{w:"000",ok:true}],
+ machine:{name:"Moore — A/B/C",kind:"moore",start:"q0",view:[1040,640],
+  states:[["q0",220,170,0,"C"],["q1",800,170,0,"C"],["q2",220,480,0,"A"],["q3",800,480,0,"B"]],
+  trans:[["q0","q0","0"],["q0","q1","1"],["q1","q2","0"],["q1","q3","1"],["q2","q0","0"],["q2","q1","1"],["q3","q2","0"],["q3","q3","1"]]}},
+
+/* ---------------- Q13 ---------------- */
+{id:13, sec:"القسم 6 — الملزمة 6: Mealy Machine", src:"Q13 | HW 2 — Lec 6, p.31",
+ title:"آلة Mealy تطبع a عند المقطع 01",
+ formula:"→q0:(0→q1/0 , 1→q0/0)      q1:(0→q1/0 , 1→q0/a)",
+ key:["في Mealy الخرج على السهم لا على الحالة","q1 = قرأنا 0 وننتظر 1","لا يوجد خرج بداية في Mealy","تصحيح المحاذاة في جدول التتبع"],
+ ask:"المطلوب آلة Mealy تطبع الحرف a كلما اكتمل المقطع 01، وتطبع 0 في غير ذلك. الفرق عن Moore أن الخرج هنا يخرج لحظة الانتقال، فيُكتب على السهم بصيغة دخل/خرج، ولا يوجد خرج لحالة البداية، فيتساوى طولا الدخل والخرج. حالتان تكفيان: q0 تعني لا صفر معلّق، و q1 تعني قرأنا 0 وننتظر 1 ليكتمل المقطع. انتبه لمحاذاة جدول التتبع المصححة في الأسفل.",
+ formal:"Mealy: Q={q0,q1}, Σ={0,1}, Δ={0,a}, δ/λ كما في الجدول",
+ steps:[
+  ["معنى الحالتين","q0 = لا شيء معلّق   |   q1 = قرأنا 0 وننتظر 1","ماذا فعلنا؟ حددنا الذاكرة اللازمة: فقط هل الرمز السابق 0 أم لا."],
+  ["انتقالات q0","q0 --0/0--> q1   |   q0 --1/0--> q0","ماذا فعلنا؟ الصفر يعلّقنا في q1 بخرج 0، والواحد وحده لا يصنع 01 فيبقينا q0."],
+  ["انتقالات q1 وقلب السؤال","q1 --1/a--> q0   |   q1 --0/0--> q1","ماذا فعلنا؟ عند q1 إذا جاء 1 اكتمل 01 فطبعنا a ورجعنا q0، وإذا جاء 0 آخر بقينا q1 لأن الصفر الجديد قد يبدأ مقطعاً جديداً."],
+  ["جدول التتبع المصحح لـ 00101","Input: — 0 0 1 0 1 | State: q0 q1 q1 q0 q1 q0 | Output: — 0 0 a 0 a","ماذا فعلنا؟ حاذينا كل عمود: الحالة بعد قراءة الرمز، والخرج تحت نفس الرمز. ظهرت a مرتين لأن 01 ظهرت مرتين."],
+  ["نقارن مع Moore","Mealy: |خرج| = |دخل|  |  Moore: |خرج| = |دخل| + 1","ماذا فعلنا؟ لخصنا الفرق الذي يأتي في الامتحان: Mealy يطبع على الانتقال فلا خرج بداية، و Moore يطبع على الحالة فيبدأ بخرج البداية."]],
+ table:[["الحالة","0 : إلى / خرج","1 : إلى / خرج"],[["→ q0","q1 / 0","q0 / 0"],["q1","q1 / 0","q0 / a"]]],
+ result:"00101 خرجها 00a0a ، وتظهر a عند كل اكتمال للمقطع 01.",
+ type:"machine", alphabet:"01", hint:"جرّب 00101 و 0101 و 111 ولاحظ أن طول الخرج يساوي طول الدخل.",
+ examples:[{w:"00101",ok:true},{w:"0101",ok:true},{w:"111",ok:true}],
+ machine:{name:"Mealy — طباعة a عند 01",kind:"mealy",start:"q0",view:[1040,620],
+  states:[["q0",260,310],["q1",780,310]],
+  trans:[["q0","q1","0","0"],["q0","q0","1","0"],["q1","q1","0","0"],["q1","q0","1","a"]]}},
+
+/* ---------------- Q14 ---------------- */
+{id:14, sec:"القسم 6 — الملزمة 6: Mealy Machine", src:"Q14 | HW 3 — Lec 6, p.31",
+ title:"آلة Mealy تطبع 1 عند نهاية aa أو bb",
+ formula:"→q0:(a→q1/0 , b→q2/0)   q1:(a→q1/1 , b→q2/0)   q2:(a→q1/0 , b→q2/1)",
+ key:["q1 = الرمز السابق a","q2 = الرمز السابق b","الخرج 1 على سهم التكرار نفسه","ثلاث حالات فقط لأن الخرج على السهم"],
+ ask:"المطلوب نفس فكرة Q11 لكن بآلة Mealy: نطبع 1 لحظة وصول رمز يطابق سابقه، أي عند اكتمال aa أو bb، ونطبع 0 غير ذلك. لأن الخرج على الانتقال لا نحتاج حالتي تطابق منفصلتين كما في Moore، فتكفي ثلاث حالات: بداية، وسابق a، وسابق b. قارن العددين عند الشرح: Moore احتاجت خمس حالات و Mealy ثلاثاً لنفس المهمة تقريباً.",
+ formal:"Mealy: Q={q0,q1,q2}, Σ={a,b}, Δ={0,1}",
+ steps:[
+  ["معنى الحالات","q0 بداية  q1 سابق a  q2 سابق b","ماذا فعلنا؟ الذاكرة هي الرمز السابق فقط، والقرار يُتخذ على السهم عند وصول الرمز الجديد."],
+  ["من البداية","q0 --a/0--> q1   |   q0 --b/0--> q2","ماذا فعلنا؟ أول رمز لا سابق له فخرجه 0 حتماً، ووظيفته فقط أن يُحفظ في الذاكرة."],
+  ["من q1","q1 --a/1--> q1   |   q1 --b/0--> q2","ماذا فعلنا؟ a بعد a يعني اكتمل aa فطبعنا 1 وبقينا q1 لأن السابق ما زال a، و b يكسر التطابق فننتقل لذاكرة b."],
+  ["من q2 بالتناظر","q2 --b/1--> q2   |   q2 --a/0--> q1","ماذا فعلنا؟ نفس المنطق معكوساً: b بعد b يطبع 1، و a ينقل الذاكرة إلى q1."],
+  ["نختبر aabb","a/0 , a/1 , b/0 , b/1  ⇒  الخرج 0101","ماذا فعلنا؟ ظهر 1 عند a الثانية وعند b الثانية، وصفر عند أول رمز وعند لحظة التبديل من a إلى b."]],
+ table:[["الحالة","a : إلى / خرج","b : إلى / خرج"],[["→ q0","q1 / 0","q2 / 0"],["q1","q1 / 1","q2 / 0"],["q2","q1 / 0","q2 / 1"]]],
+ result:"aabb خرجها 0101 ، والواحد يظهر لحظة تكرار نفس الرمز.",
+ type:"machine", alphabet:"ab", hint:"جرّب aabb و aaab و abab وقارن مع Q11.",
+ examples:[{w:"aabb",ok:true},{w:"aaab",ok:true},{w:"abab",ok:true}],
+ machine:{name:"Mealy — aa / bb",kind:"mealy",start:"q0",view:[1040,620],
+  states:[["q0",170,310],["q1",560,160],["q2",560,470]],
+  trans:[["q0","q1","a","0"],["q0","q2","b","0"],["q1","q1","a","1"],["q1","q2","b","0"],["q2","q1","a","0"],["q2","q2","b","1"]]}},
+
+/* ---------------- Q15 ---------------- */
+{id:15, sec:"القسم 7 — الملزمة 7: Ambiguous Grammar", src:"Q15 | HW 1 — Lec 7, p.49",
+ title:"قواعد غامضة S → aSbS | bSaS | ε وكلمة abab",
+ formula:"S → aSbS | bSaS | ε        مثال: abab",
+ key:["غامضة = شجرتا اشتقاق مختلفتان لنفس الكلمة","ليست كل كلمة غامضة بالضرورة","اللغة: عدد a يساوي عدد b بأي ترتيب","في العملي: شجرتان من الأعلى والكلمة مع الرسم"],
+ ask:"المطلوب إثبات أن هذه القواعد غامضة، والغموض لا يُثبت بالكلام بل بعرض كلمة واحدة لها شجرتا اشتقاق مختلفتان فعلاً، وهي هنا abab. القواعد تولّد الكلمات التي يتساوى فيها عدد a و b بأي ترتيب، لأن كل قاعدة تضيف a و b معاً. في التنفيذ العملي سترى الشجرتين مرسومتين من الأعلى والكلمة abab مكتوبة مع الرسم، وتحت الرسم شرح أي شجرة صحيحة: الاثنتان صحيحتان، وهذا بالضبط هو الغموض، فلا توجد شجرة وحيدة تفرضها القواعد.",
+ formal:"G = ({S}, {a,b}, S, {S→aSbS | bSaS | ε})   |   L(G) = {w : |w|a = |w|b}",
+ steps:[
+  ["نفهم اللغة أولاً","S→aSbS و S→bSaS تضيفان a و b معاً","ماذا فعلنا؟ لاحظنا أن كل تطبيق يضيف a واحدة و b واحدة، فعدداهما متساويان دائماً، و ε توقف البناء."],
+  ["الاشتقاق الأول لـ abab","S ⇒ aSbS ⇒ abS ⇒ abaSbS ⇒ abab","ماذا فعلنا؟ بدأنا بـ aSbS وأفرغنا الـ S اليسرى بـ ε، ثم ملأنا الـ S اليمنى بـ aSbS مع إفراغ ما حولها، فحصلنا على abab ببنية معينة."],
+  ["الاشتقاق الثاني المختلف","S ⇒ aSbS ⇒ abSaSbS ⇒ abab  (بملء S اليسرى بـ bSaS)","ماذا فعلنا؟ من نفس البداية ملأنا الـ S اليسرى بـ bSaS وأفرغنا الباقي، فوصلنا لنفس الكلمة abab لكن ببنية شجرة مختلفة: في الأولى جاءت ab الأخيرة من S اليمنى، وفي الثانية جاءت ba الوسطى من S اليسرى."],
+  ["نقارن الشجرتين","شجرة 1 ≠ شجرة 2  ،  والأوراق في الاثنتين abab","ماذا فعلنا؟ هذا هو تعريف الغموض حرفياً: كلمة واحدة وشجرتان مختلفتان، إذن القواعد Ambiguous."],
+  ["أي شجرة هي الصحيحة؟","الاثنتان صحيحتان — وهذه هي المشكلة","ماذا فعلنا؟ وضّحنا نقطة الشرح الأهم: لا نختار واحدة، فالقواعد نفسها لا تحسم البنية. في Q17 و Q18 سنرى كيف نتخلص من الغموض بقواعد مكافئة لها شجرة واحدة فقط."]],
+ table:[["الاشتقاق","البداية","النتيجة"],[["الأول","S ⇒ aSbS (نملأ اليسرى أولاً)","abab — شجرة 1"],["الثاني","S ⇒ aSbS (نملأ اليمنى أولاً)","abab — شجرة 2"]]],
+ result:"abab لها شجرتا اشتقاق مختلفتان ⇒ القواعد غامضة Ambiguous.",
+ type:"grammar", alphabet:"ab", hint:"جرّب abab و abba و aabb: المحرك يرسم شجرتين إن وُجدتا. جرّب ab لترى شجرة واحدة.",
+ examples:[{w:"abab",ok:true},{w:"abba",ok:true},{w:"ab",ok:true},{w:"aab",ok:false}],
+ grammar:{start:"S",prod:{S:["aSbS","bSaS","ε"]},
+  ambigNote:"الشجرتان صحيحتان معاً، ولا توجد قاعدة تفضّل واحدة على الأخرى، لذلك القواعد غامضة. التخلص من الغموض هنا يحتاج إعادة صياغة كاملة للغة، وستراه عملياً في Q17 و Q18 حيث نعرض أولاً شجرتين ثم شجرة واحدة بالقواعد المكافئة."}}
+];
+
+</script>
+<script>
+/* ============================================================
+   questions-2.js — بيانات الأسئلة Q16 إلى Q30
+   (نفس صيغة questions-1.js — انظر التعليق هناك)
+   ============================================================ */
+window.QUESTIONS_2 = [
+
+/* ---------------- Q16 ---------------- */
+{id:16, sec:"القسم 7 — الملزمة 7: Ambiguous Grammar", src:"Q16 | HW 2 — Lec 7, p.49",
+ title:"قواعد غير غامضة: S → AB , A → Aa | a , B → b",
+ formula:"S → AB      A → Aa | a      B → b        مثال: aab",
+ key:["A تولّد a+ أي a واحدة على الأقل","B تولّد b واحدة فقط","اللغة: aⁿb حيث n ≥ 1","شجرة واحدة فقط لكل كلمة"],
+ ask:"المطلوب الحكم على هذه القواعد: هل هي غامضة أم لا؟ هنا كل كلمة لها شجرة واحدة فقط، لأن تقسيم الكلمة محسوم: B تأخذ الـ b الأخيرة حتماً، و A تأخذ كل الـ a قبلها، وداخل A الاشتقاق يساري التكرار A→Aa يجعل البنية وحيدة. في التنفيذ العملي سترى شجرة واحدة مرسومة من الأعلى والكلمة معها، وشرحاً تحت الرسم لماذا لا توجد شجرة ثانية.",
+ formal:"G = ({S,A,B}, {a,b}, S, {S→AB, A→Aa|a, B→b})   |   L(G) = {aⁿb : n ≥ 1}",
+ steps:[
+  ["نفكك دور كل رمز","A ⇒ a+   |   B ⇒ b   |   S = A ثم B","ماذا فعلنا؟ قرأنا القواعد كقطع: A تصنع أي عدد موجب من a، و B تصنع b واحدة، و S يركّبهما."],
+  ["نشتق aab","S ⇒ AB ⇒ AaB ⇒ aaB ⇒ aab","ماذا فعلنا؟ وسّعنا A مرة بـ Aa ثم أغلقناها بـ a، وأخيراً B→b. لاحظ أن عدد مرات A→Aa محسوم بعدد الـ a."],
+  ["لماذا لا توجد شجرة ثانية؟","تقسيم aab = (aa)(b) وحيد","ماذا فعلنا؟ جرّبنا أي تقسيم آخر: B لا تستطيع أخذ a، و A لا تستطيع إنتاج b، فالتقسيم وحيد والبنية وحيدة."],
+  ["الحكم","Unambiguous — غير غامضة","ماذا فعلنا؟ بما أن كل كلمة في اللغة لها شجرة واحدة، فالقواعد غير غامضة. قارنها مع Q17 حيث إضافة بديل واحد ستكسر هذا الحسم."]],
+ table:[["الكلمة","التقسيم","عدد الأشجار"],[["ab","(a)(b)","1"],["aab","(aa)(b)","1"],["aaab","(aaa)(b)","1"]]],
+ result:"القواعد غير غامضة: aab لها شجرة اشتقاق واحدة فقط.",
+ type:"grammar", alphabet:"ab", hint:"جرّب aab و aaab و abb (مرفوضة). سترى شجرة واحدة دائماً.",
+ examples:[{w:"aab",ok:true},{w:"ab",ok:true},{w:"aaab",ok:true},{w:"abb",ok:false}],
+ grammar:{start:"S",prod:{S:["AB"],A:["Aa","a"],B:["b"]},
+  ambigNote:"شجرة واحدة فقط: B تأخذ b الأخيرة حتماً و A تأخذ كل a قبلها، فلا يوجد تقسيم بديل. لذلك القواعد غير غامضة أصلاً ولا تحتاج إزالة غموض."}},
+
+/* ---------------- Q17 ---------------- */
+{id:17, sec:"القسم 7 — الملزمة 7: Ambiguous Grammar", src:"Q17 | HW 3 — Lec 7, p.49",
+ title:"قواعد غامضة وإزالة غموضها: S → AB | aaB",
+ formula:"S → AB | aaB      A → Aa | a      B → b        مثال: aab",
+ key:["البديل aaB هو سبب الغموض","aab تُشتق بطريقين","إزالة الغموض: حذف aaB","في العملي: شجرتان ثم شجرة واحدة"],
+ ask:"المطلوب الحكم على القواعد بعد إضافة البديل S→aaB إلى قواعد Q16، ثم إزالة الغموض إن وجد. البديل الجديد يفتح طريقاً ثانياً لنفس الكلمة aab: مرة عبر AB ومرة مباشرة عبر aaB، فصارت غامضة. إزالة الغموض هنا بسيطة لأن aaB زائدة أصلاً: AB وحدها تولّد aab وكل اللغة، فحذف البديل لا يغيّر اللغة ويعيد الشجرة الواحدة. في التنفيذ العملي سترى أولاً الشجرتين، ثم تحت الرسم الشجرة الواحدة بعد الإزالة.",
+ formal:"G: S→AB|aaB, A→Aa|a, B→b   ⇒   G' غير الغامضة: S→AB, A→Aa|a, B→b   |   L = {aⁿb : n ≥ 1}",
+ steps:[
+  ["الطريق الأول لـ aab","S ⇒ AB ⇒ AaB ⇒ aaB ⇒ aab","ماذا فعلنا؟ استعملنا البديل S→AB ووسّعنا A كما في Q16 حتى وصلنا aab."],
+  ["الطريق الثاني المختلف","S ⇒ aaB ⇒ aab","ماذا فعلنا؟ استعملنا البديل الجديد S→aaB مباشرة فوصلنا لنفس الكلمة بخطوتين وبشجرة مختلفة تماماً."],
+  ["الحكم: غامضة","aab لها شجرتان ⇒ Ambiguous","ماذا فعلنا؟ وجود كلمة واحدة بشجرتين يكفي للحكم بالغموض، وسببها واضح: البديل aaB يكرر ما تولّده AB أصلاً."],
+  ["إزالة الغموض","احذف S→aaB  ⇒  S→AB , A→Aa|a , B→b","ماذا فعلنا؟ حذفنا البديل الزائد فلم تتغير اللغة {aⁿb} لأن AB تولّد كل كلماتها، وعادت لكل كلمة شجرة واحدة كما في Q16."],
+  ["التحقق بعد الإزالة","aab: شجرة واحدة فقط عبر AB","ماذا فعلنا؟ أعدنا اشتقاق aab بالقواعد الجديدة فوجدنا طريقاً واحداً. هذا هو النمط العام: أولاً نعرض الشجرتين لإثبات الغموض، ثم نعرض الشجرة الواحدة بعد الإزالة."]],
+ table:[["الطريق","الاشتقاق","الشجرة"],[["عبر AB","S ⇒ AB ⇒ AaB ⇒ aaB ⇒ aab","شجرة 1"],["عبر aaB","S ⇒ aaB ⇒ aab","شجرة 2"],["بعد حذف aaB","S ⇒ AB ⇒ AaB ⇒ aaB ⇒ aab فقط","شجرة واحدة ✓"]]],
+ result:"القواعد غامضة بسبب S→aaB، وإزالة الغموض بحذف هذا البديل الزائد.",
+ type:"grammar", alphabet:"ab", hint:"جرّب aab لترى شجرتين ثم الشجرة الواحدة بعد الإزالة. جرّب aaab أيضاً.",
+ examples:[{w:"aab",ok:true},{w:"aaab",ok:true},{w:"ab",ok:true},{w:"abb",ok:false}],
+ grammar:{start:"S",prod:{S:["AB","aaB"],A:["Aa","a"],B:["b"]},
+  unambig:{start:"S",prod:{S:["AB"],A:["Aa","a"],B:["b"]},label:"S → AB ,  A → Aa | a ,  B → b"},
+  ambigNote:"الشجرتان صحيحتان: واحدة عبر S→AB وأخرى عبر S→aaB مباشرة. إزالة الغموض: حذف البديل الزائد aaB لأن AB تولّد نفس الكلمات، فتبقى شجرة واحدة فقط كما ترى في الأسفل."}},
+
+/* ---------------- Q18 ---------------- */
+{id:18, sec:"القسم 7 — الملزمة 7: Ambiguous Grammar", src:"Q18 | HW 4 — Lec 7, p.49",
+ title:"قواعد غامضة S → ABA وإزالة غموضها",
+ formula:"S → ABA      A → aA | ε      B → bB | ε        مثال: a",
+ key:["A تولّد a* و B تولّد b*","اللغة: a*b*a*","كلمة a لها شجرتان!","الإزالة: S → A | ABD مع B → bB | b"],
+ ask:"المطلوب الحكم على قواعد S→ABA حيث A تولّد أي عدد من a و B أي عدد من b، فاللغة a*b*a*. المشكلة أن A و B كلتيهما تستطيعان إنتاج ε، فالكلمة a وحدها يمكن أن تأتي من A اليسرى أو من A اليمنى، فلها شجرتان، فالقواعد غامضة بشدة. إزالة الغموض تكون بفرض ترتيب صارم: إما لا توجد b أصلاً فنستعمل S→A، أو توجد b واحدة على الأقل فنستعمل S→ABD حيث B→bB|b تضمن b واحدة على الأقل و D تولّد a الأخيرة. في العملي: أولاً الأشجار المتعددة، ثم الشجرة الواحدة بعد الإزالة.",
+ formal:"G: S→ABA, A→aA|ε, B→bB|ε   ⇒   G': S→A|ABD, A→aA|ε, B→bB|b, D→aD|ε   |   L = a*b*a*",
+ steps:[
+  ["نفهم اللغة","A ⇒ a* , B ⇒ b* , S = ABA ⇒ a*b*a*","ماذا فعلنا؟ فككنا القواعد: كتلة a ثم كتلة b ثم كتلة a، وكل كتلة قد تكون فارغة."],
+  ["شجرتا الكلمة a","a من A اليسرى (a,ε,ε) | a من A اليمنى (ε,ε,a)","ماذا فعلنا؟ عدّدنا الطرق: S⇒ABA فإما A اليسرى تنتج a والباقي ε، وإما A اليمنى تنتج a والباقي ε، فحصلنا على شجرتين مختلفتين لنفس الكلمة."],
+  ["الحكم: غامضة","a لها أكثر من شجرة ⇒ Ambiguous","ماذا فعلنا؟ سبب الغموض أن الحدود بين الكتل غير محسومة عندما تكون إحداها فارغة."],
+  ["فكرة إزالة الغموض","إما لا b أصلاً: S→A   |   أو b موجودة: S→ABD","ماذا فعلنا؟ قسمنا اللغة لحالتين لا تتداخلان: كلمات a فقط، وكلمات فيها b واحدة على الأقل. بهذا يصبح اختيار البديل محسوماً بوجود b."],
+  ["القواعد الجديدة والتحقق","S→A|ABD , A→aA|ε , B→bB|b , D→aD|ε","ماذا فعلنا؟ جعلنا B→bB|b تضمن b واحدة على الأقل فلا تختفي الكتلة الوسطى، و D منفصلة عن A حتى لا تتوزع a الأخيرة. الآن a لها شجرة واحدة عبر S→A، و aba لها شجرة واحدة عبر S→ABD."]],
+ table:[["الكلمة","قبل الإزالة","بعد الإزالة"],[["a","شجرتان","شجرة واحدة (S→A)"],["aba","شجرة واحدة","شجرة واحدة (S→ABD)"],["b","شجرة واحدة","شجرة واحدة (S→ABD)"]]],
+ result:"القواعد غامضة، وإزالتها: S→A|ABD , A→aA|ε , B→bB|b , D→aD|ε.",
+ type:"grammar", alphabet:"ab", hint:"جرّب a و aba و b لترى الأشجار المتعددة ثم الشجرة الواحدة بعد الإزالة.",
+ examples:[{w:"a",ok:true},{w:"aba",ok:true},{w:"b",ok:true},{w:"bab",ok:false}],
+ grammar:{start:"S",prod:{S:["ABA"],A:["aA","ε"],B:["bB","ε"]},
+  unambig:{start:"S",prod:{S:["A","ABD"],A:["aA","ε"],B:["bB","b"],D:["aD","ε"]},label:"S → A | ABD ,  A → aA | ε ,  B → bB | b ,  D → aD | ε"},
+  ambigNote:"الأشجار كلها صحيحة لأن A و B تستطيعان إنتاج ε فالحدود بين الكتل غير محسومة. إزالة الغموض: فصل حالة «لا توجد b» عن حالة «توجد b واحدة على الأقل» وإجبار B على إنتاج b، فتصبح الشجرة واحدة كما في الأسفل."}},
+
+/* ---------------- Q19 ---------------- */
+{id:19, sec:"القسم 8 — الملزمة 8: Pushdown Automata", src:"Q19 | Lec 8, p.56",
+ title:"PDA للغة aⁿbⁿ مع n ≥ 1",
+ formula:"L = {aⁿbⁿ | n ≥ 1}        z0 = رمز قاع المكدس",
+ key:["ادفع a مقابل كل a تقرأها","اسحب a مقابل كل b تقرأها","z0 يبقى في القاع دائماً","القبول في qf عند ظهور z0"],
+ ask:"المطلوب آلة مكدس PDA تقبل aⁿbⁿ. DFA لا يستطيع عدّ n لأنه بلا ذاكرة، لكن المكدس هو الذاكرة: أثناء قراءة الـ a ندفع a في المكدس فوق z0، وعند بدء الـ b نسحب a مقابل كل b، فإذا انتهت الكلمة وظهر z0 في القمة فالعددان متساويان وننتقل بانتقال ε إلى qf للقبول. راقب في التنفيذ العملي المكدس الحي يساراً وهو يمتلئ ثم يفرغ، والمؤشر الأحمر على الأسهم ذهاباً وإياباً. ملاحظة: لا توجد هنا كلمة Tape Simulation، بل تتبع ID والمكدس.",
+ formal:"PDA: Q={q0,q1,qf}, Σ={a,b}, Γ={a,z0}, start=q0, F={qf}",
+ steps:[
+  ["نبدأ والمكدس فيه z0","(q0, aabb, z0)","ماذا فعلنا؟ وضعنا رمز القاع z0 وحده في المكدس، وهو علامتنا أن المكدس فارغ فعلياً عندما يظهر في القمة."],
+  ["مرحلة الدفع q0","δ(q0,a,z0)=(q0,az0) , δ(q0,a,a)=(q0,aa)","ماذا فعلنا؟ كل a نقرأها ندفع مقابلها a في المكدس، فارتفاع المكدس يساوي عدد الـ a المقروءة. صيغة الانتقال: نقرأ، نسحب القمة، ثم ندفع مكانها."],
+  ["أول b يبدّل المرحلة","δ(q0,b,a)=(q1,ε)","ماذا فعلنا؟ أول b ينقلنا إلى q1 ويسحب a واحدة، ومن هنا لا عودة لقراءة a."],
+  ["مرحلة السحب q1","δ(q1,b,a)=(q1,ε)","ماذا فعلنا؟ كل b إضافية تسحب a، فإذا نفدت الـ a قبل انتهاء الـ b أو العكس فالكلمة مرفوضة."],
+  ["القبول عند ظهور z0","δ(q1,ε,z0)=(qf,z0)   |   aabb ✓   aab ✗","ماذا فعلنا؟ إذا انتهت الكلمة والقمة z0 فالعددان متساويان فنقبل في qf. في aab يتبقى a في المكدس فلا يظهر z0 وتُرفض."]],
+ table:[["δ","الدخل","قمة المكدس","إلى","ندفع"],[["q0","a","z0","q0","a z0"],["q0","a","a","q0","a a"],["q0","b","a","q1","ε"],["q1","b","a","q1","ε"],["q1","ε","z0","qf","z0"]]],
+ result:"aabb مقبولة: يُدفع aa ثم يُسحب مقابل bb فيظهر z0 وننتقل إلى qf.",
+ type:"machine", alphabet:"ab", hint:"جرّب aabb و aaabbb و aab و abb، وراقب المكدس الحي.",
+ examples:[{w:"aabb",ok:true},{w:"aaabbb",ok:true},{w:"aab",ok:false},{w:"abb",ok:false}],
+ machine:{name:"PDA",kind:"pda",start:"q0",view:[1040,620],stack0:["z0"],
+  states:[["q0",220,310],["q1",560,310],["qf",880,310,1]],
+  trans:[["q0","q0","a","z0",["a","z0"]],["q0","q0","a","a",["a","a"]],["q0","q1","b","a",[]],["q1","q1","b","a",[]],["q1","qf","ε","z0",["z0"]]]}},
+
+/* ---------------- Q20 ---------------- */
+{id:20, sec:"القسم 8 — الملزمة 8: Pushdown Automata", src:"Q20 | Lec 8, p.56",
+ title:"PDA للغة aⁱbʲcᵏ حيث i + j = k",
+ formula:"L = {aⁱbʲcᵏ | i ≥ 1 , j ≥ 1 , i + j = k}",
+ key:["ادفع X مقابل كل a وكل b","اسحب X مقابل كل c","X رمزا عدّ موحّد للـ a والـ b","المجموع i+j يقابل عدد c"],
+ ask:"المطلوب PDA تقبل كلمات من ثلاث كتل a ثم b ثم c بشرط أن عدد c يساوي مجموع عددي a و b معاً، مع وجود a واحدة و b واحدة على الأقل. الحيلة أننا لا نفرّق بين a و b أثناء العد: ندفع نفس الرمز X مقابل كل a وكل b، فيصبح ارتفاع المكدس = i+j، ثم نسحب X مقابل كل c، فإذا ظهر z0 مع نهاية الكلمة تحقق الشرط. تتبع ID في الملزمة: (q0,abbccc,z0) ⊢ (q0,bbccc,Xz0) ⊢ (q1,bccc,XXz0) ⊢ …",
+ formal:"PDA: Q={q0,q1,q2,qf}, Σ={a,b,c}, Γ={X,z0}, F={qf}",
+ steps:[
+  ["مرحلة a في q0: ادفع X","δ(q0,a,z0)=(q0,Xz0) , δ(q0,a,X)=(q0,XX)","ماذا فعلنا؟ كل a تدفع X، فبدأ المكدس يعدّ. لاحظ أننا دفعنا X لا a لأننا سنخلط العد مع b."],
+  ["أول b يبدّل إلى q1 ويدفع أيضاً","δ(q0,b,X)=(q1,XX) , δ(q1,b,X)=(q1,XX)","ماذا فعلنا؟ أول b ينقلنا q1 لكنه يُعدّ أيضاً فيدفع X، وكل b بعدها تدفع X، فصار الارتفاع i+j."],
+  ["تتبع المثال abbccc","(q0,abbccc,z0)⊢(q0,bbccc,Xz0)⊢(q1,bccc,XXz0)⊢(q1,ccc,XXXz0)","ماذا فعلنا؟ بعد a واحدة و b اثنتين صار في المكدس ثلاث X، وهو بالضبط عدد الـ c القادمة."],
+  ["مرحلة c: اسحب X","δ(q1,c,X)=(q2,ε) , δ(q2,c,X)=(q2,ε)","ماذا فعلنا؟ أول c ينقلنا q2 ويسحب X، وكل c بعدها تسحب X، فينقص الارتفاع واحداً واحداً."],
+  ["القبول","δ(q2,ε,z0)=(qf,z0)   |   abbccc ✓   abcc ✓   abc ✗","ماذا فعلنا؟ إذا انتهت الـ c وظهر z0 فالمجموع متساوٍ. في abccc عندنا X اثنتان مقابل c ثلاث، فيفرغ المكدس قبل انتهاء الكلمة وتُرفض."]],
+ table:[["δ","الدخل","القمة","إلى","ندفع"],[["q0","a","z0 / X","q0","X"],["q0","b","X","q1","XX"],["q1","b","X","q1","XX"],["q1","c","X","q2","ε"],["q2","c","X","q2","ε"],["q2","ε","z0","qf","z0"]]],
+ result:"abbccc مقبولة: ثلاث X مقابل ثلاث c فيظهر z0 ونقبل في qf.",
+ type:"machine", alphabet:"abc", hint:"جرّب abbccc و abcc و abc و aabbc، وراقب ارتفاع X في المكدس.",
+ examples:[{w:"abbccc",ok:true},{w:"abcc",ok:true},{w:"abc",ok:false},{w:"aabbc",ok:false}],
+ machine:{name:"PDA",kind:"pda",start:"q0",view:[1040,620],stack0:["z0"],
+  states:[["q0",170,310],["q1",430,310],["q2",690,310],["qf",920,310,1]],
+  trans:[["q0","q0","a","z0",["X","z0"]],["q0","q0","a","X",["X","X"]],["q0","q1","b","X",["X","X"]],
+         ["q1","q1","b","X",["X","X"]],["q1","q2","c","X",[]],["q2","q2","c","X",[]],["q2","qf","ε","z0",["z0"]]]}},
+
+/* ---------------- Q21 ---------------- */
+{id:21, sec:"القسم 8 — الملزمة 8: Pushdown Automata", src:"Q21 | Lec 8, p.57",
+ title:"PDA للغة aⁿb²ⁿ",
+ formula:"L = {aⁿb²ⁿ | n ≥ 1}        كل a تدفع aa",
+ key:["كل a تدفع رمزين aa","كل b تسحب رمزاً واحداً","عدد b ضعف عدد a تلقائياً","abb و aabbbb أمثلة مقبولة"],
+ ask:"المطلوب PDA تقبل كلمات عدد b فيها ضعف عدد a. الحيلة في الدفع المضاعف: مقابل كل a نقرأها ندفع رمزين aa في المكدس، ثم مقابل كل b نسحب رمزاً واحداً فقط، فيحتاج المكدس إلى ضعف عدد الـ b ليفرغ. بهذا تتحول النسبة 1 إلى 2 إلى مجرد عدّ بالمكدس. راقب المكدس وهو يقفز بمقدار اثنين مع كل a وينقص واحداً مع كل b.",
+ formal:"PDA: Q={q0,q1,qf}, Σ={a,b}, Γ={a,z0}, F={qf}",
+ steps:[
+  ["الدفع المضاعف في q0","δ(q0,a,z0)=(q0,aaz0) , δ(q0,a,a)=(q0,aaa)","ماذا فعلنا؟ أول a تدفع aa فوق z0، وكل a بعدها تسحب a القمة وتدفع aaa مكانها أي صافي +2."],
+  ["مثال abb","(q0,abb,z0) ⊢ (q0,bb,aaz0)","ماذا فعلنا؟ a واحدة وضعت رمزين في المكدس، وهما بالضبط ما تحتاجه b اثنتان."],
+  ["أول b يبدّل ويسحب","δ(q0,b,a)=(q1,ε) , δ(q1,b,a)=(q1,ε)","ماذا فعلنا؟ بدأنا السحب واحداً واحداً في q1، ولا عودة لقراءة a بعد بدء الـ b."],
+  ["القبول","δ(q1,ε,z0)=(qf,z0)   |   abb ✓  aabbbb ✓  aabb ✗","ماذا فعلنا؟ aabb مرفوضة لأن a اثنتين دفعتا أربع رموز وبقي رمزان بعد b اثنتين. جرّبها ولاحظ بقايا المكدس."]],
+ table:[["δ","الدخل","القمة","إلى","ندفع"],[["q0","a","z0","q0","a a z0"],["q0","a","a","q0","a a a"],["q0","b","a","q1","ε"],["q1","b","a","q1","ε"],["q1","ε","z0","qf","z0"]]],
+ result:"abb و aabbbb مقبولة لأن كل a دفعت رمزين سُحبا مقابل b اثنتين.",
+ type:"machine", alphabet:"ab", hint:"جرّب abb و aabbbb و aabb، ولاحظ قفزة المكدس بمقدار 2.",
+ examples:[{w:"abb",ok:true},{w:"aabbbb",ok:true},{w:"aabb",ok:false},{w:"ab",ok:false}],
+ machine:{name:"PDA",kind:"pda",start:"q0",view:[1040,620],stack0:["z0"],
+  states:[["q0",220,310],["q1",560,310],["qf",880,310,1]],
+  trans:[["q0","q0","a","z0",["a","a","z0"]],["q0","q0","a","a",["a","a","a"]],["q0","q1","b","a",[]],["q1","q1","b","a",[]],["q1","qf","ε","z0",["z0"]]]}},
+
+/* ---------------- Q22 ---------------- */
+{id:22, sec:"القسم 8 — الملزمة 8: Pushdown Automata", src:"Q22 | Lec 8, p.57",
+ title:"PDA للغة aⁿbⁿcⁿ مع n ≥ 1 (تنبيه مهم)",
+ formula:"L = {aⁿbⁿcⁿ | n ≥ 1}   —   ليست Context-Free أصلاً!",
+ key:["ادفع a مع كل a","b تُبقي المكدس كما هو (تتحقق فقط)","اسحب a مع كل c","تنبيه: هذا لا يثبت تساوي b فعلياً"],
+ ask:"المطلوب كما في الملزمة PDA للغة aⁿbⁿcⁿ، لكن يجب أن تعرف الحقيقة العلمية عند الشرح: هذه اللغة ليست Context-Free أصلاً ولا توجد PDA تقبلها تماماً، لأن المكدس الواحد يستطيع مطابقة عددين فقط لا ثلاثة. التصميم المعروض يدفع a مقابل a، ثم يمر على b دون تغيير المكدس، ثم يسحب مقابل c، فهو يتحقق فعلياً من تساوي a و c فقط ويتجاهل عدد b. لذلك كلمة مثل abbc ستُقبل بهذا التصميم رغم أنها ليست في اللغة. اعرض التصميم كما هو مطلوب، واذكر هذا التنبيه بصراحة.",
+ formal:"PDA المعروضة: Q={q0,q1,q2,qf}, Γ={a,z0} — تتحقق من |a|=|c| فقط",
+ steps:[
+  ["مرحلة a: ادفع","δ(q0,a,z0)=(q0,az0) , δ(q0,a,a)=(q0,aa)","ماذا فعلنا؟ خزّنا عدد الـ a في المكدس كما في Q19 تماماً."],
+  ["مرحلة b: مرّر دون تغيير","δ(q0,b,a)=(q1,a) , δ(q1,b,a)=(q1,a)","ماذا فعلنا؟ نسحب a القمة ونعيد دفعها نفسها، أي المكدس لا يتغير أثناء b. هنا بالضبط يضيع عدّ b."],
+  ["مرحلة c: اسحب","δ(q1,c,a)=(q2,ε) , δ(q2,c,a)=(q2,ε)","ماذا فعلنا؟ كل c تسحب a، فإذا فرغ المكدس مع نهاية الكلمة تساوى عددا a و c."],
+  ["القبول والتنبيه","δ(q2,ε,z0)=(qf,z0)   |   aabbcc ✓   لكن abbc تُقبل أيضاً ✗","ماذا فعلنا؟ جرّب abbc في المحاكاة: ستُقبل رغم أن عدد b اثنان، وهذا دليل أن التصميم لا يحقق اللغة كاملة، لأن aⁿbⁿcⁿ ليست CFL وتحتاج آلة أقوى مثل TM في Q25."]],
+ table:[["δ","الدخل","القمة","إلى","ندفع"],[["q0","a","z0 / a","q0","a"],["q0","b","a","q1","a"],["q1","b","a","q1","a"],["q1","c","a","q2","ε"],["q2","c","a","q2","ε"],["q2","ε","z0","qf","z0"]]],
+ result:"التصميم يقبل aabbcc لكنه يتحقق من |a|=|c| فقط؛ اللغة aⁿbⁿcⁿ ليست Context-Free.",
+ type:"machine", alphabet:"abc", hint:"جرّب aabbcc ثم abbc ولاحظ أنها تُقبل رغم مخالفتها اللغة — هذا هو التنبيه.",
+ examples:[{w:"aabbcc",ok:true},{w:"abc",ok:true},{w:"abbc",ok:true,label:"abbc ⚠"},{w:"aabc",ok:false}],
+ machine:{name:"PDA (كما في الملزمة)",kind:"pda",start:"q0",view:[1040,620],stack0:["z0"],
+  states:[["q0",170,310],["q1",430,310],["q2",690,310],["qf",920,310,1]],
+  trans:[["q0","q0","a","z0",["a","z0"]],["q0","q0","a","a",["a","a"]],["q0","q1","b","a",["a"]],
+         ["q1","q1","b","a",["a"]],["q1","q2","c","a",[]],["q2","q2","c","a",[]],["q2","qf","ε","z0",["z0"]]]}},
+
+/* ---------------- Q23 ---------------- */
+{id:23, sec:"القسم 8 — الملزمة 8: Pushdown Automata", src:"Q23 | Lec 8, p.58",
+ title:"PDA للغة wcwᴿ (المتناظرة حول c)",
+ formula:"L = { w c wᴿ | w ∈ {a,b}⁺ }        مثال: ab c ba",
+ key:["ادفع حروف w كما هي في المكدس","c هي علامة المنتصف","بعد c اسحب وقارن حرفاً بحرف","المكدس يعكس الترتيب تلقائياً"],
+ ask:"المطلوب PDA تقبل كلمات على صورة w ثم c في المنتصف ثم عكس w. المكدس مثالي هنا لأنه يعكس الترتيب بطبيعته: ندفع حروف w حرفاً حرفاً، وعند رؤية c نبدّل المرحلة، ثم كل حرف بعدها يجب أن يطابق قمة المكدس ونسحبه، فتخرج الحروف بالترتيب المعكوس تلقائياً. إذا انتهت الكلمة وظهر z0 فالكلمة متناظرة حول c. جرّب abba وستُرفض لأنها بلا c في المنتصف أصلاً، فعلامة المنتصف يجب أن تكون c صريحة.",
+ formal:"PDA: Q={q0,q1,qf}, Σ={a,b,c}, Γ={a,b,z0}, F={qf}",
+ steps:[
+  ["مرحلة الدفع q0","δ(q0,a,·)=(q0,a·) , δ(q0,b,·)=(q0,b·)","ماذا فعلنا؟ دفعنا كل حرف من w كما هو فوق القمة الحالية، فصارت قمة المكدس هي آخر حرف قرأناه."],
+  ["علامة المنتصف c","δ(q0,c,a)=(q1,a) , δ(q0,c,b)=(q1,b)","ماذا فعلنا؟ عند c بدّلنا إلى q1 دون تغيير المكدس، فبدأت مرحلة المقارنة العكسية."],
+  ["مرحلة المطابقة والسحب q1","δ(q1,a,a)=(q1,ε) , δ(q1,b,b)=(q1,ε)","ماذا فعلنا؟ كل حرف بعد c يجب أن يساوي القمة، فإن طابق سحبناه وتابعنا، وإن خالف لا يوجد انتقال فيموت المسار."],
+  ["القبول","δ(q1,ε,z0)=(qf,z0)   |   abcba؟ لا: ab c ba ✓   abcab ✗","ماذا فعلنا؟ في abcab بعد c يأتي a والقمة b فلا انتقال وتُرفض. لاحظ أن w غير فارغة لأن c لا تأتي على z0 مباشرة في هذا التصميم."]],
+ table:[["δ","الدخل","القمة","إلى","ندفع"],[["q0","a","z0/a/b","q0","a + القمة"],["q0","b","z0/a/b","q0","b + القمة"],["q0","c","a/b","q1","نفس القمة"],["q1","a","a","q1","ε"],["q1","b","b","q1","ε"],["q1","ε","z0","qf","z0"]]],
+ result:"abcba بصيغة ab c ba مقبولة: المكدس يعكس w فيطابق wᴿ حرفاً بحرف.",
+ type:"machine", alphabet:"abc", hint:"جرّب abcba و abbcbba و abcab، وراقب المكدس يفرغ بالمطابقة.",
+ examples:[{w:"abcba",ok:true},{w:"abbcbba",ok:true},{w:"abcab",ok:false},{w:"aca",ok:true}],
+ machine:{name:"PDA",kind:"pda",start:"q0",view:[1040,620],stack0:["z0"],
+  states:[["q0",220,310],["q1",560,310],["qf",880,310,1]],
+  trans:[["q0","q0","a","z0",["a","z0"]],["q0","q0","a","a",["a","a"]],["q0","q0","a","b",["a","b"]],
+         ["q0","q0","b","z0",["b","z0"]],["q0","q0","b","a",["b","a"]],["q0","q0","b","b",["b","b"]],
+         ["q0","q1","c","a",["a"]],["q0","q1","c","b",["b"]],
+         ["q1","q1","a","a",[]],["q1","q1","b","b",[]],["q1","qf","ε","z0",["z0"]]]}},
+
+/* ---------------- Q24 ---------------- */
+{id:24, sec:"القسم 9 — الملزمة 9: Turing Machine", src:"Q24 | HW 1 — Lec 9, p.78",
+ title:"TM للغة المتناظرة wwᴿ على {0,1}",
+ formula:"L = { w wᴿ | w ∈ {0,1}⁺ }        $ = علامة حدود | 0→Y , 1→X",
+ key:["الشريط محاط بـ $ من الطرفين","احذف من الطرفين معاً: 1→X و 0→Y","Q3 يعالج 1 و Q33 يعالج 0","القبول Q7 عند $ بعد X/Y فقط"],
+ ask:"المطلوب آلة تورينغ تقبل الكلمات المتناظرة زوجية الطول wwᴿ. الفكرة أن نمسح من الطرفين معاً: نقرأ أيسر رمز غير معالج، نعلّمه X إن كان 1 أو Y إن كان 0، نذهب لآخر الشريط، ونتحقق أن أقصى رمز يميناً يساويه فنعلّمه بنفس العلامة، ثم نرجع ونكرر. إذا بقيت علامات X و Y فقط ووصلنا إلى $ قُبلت الكلمة في Q7. في التنفيذ العملي الشريط حيّ والرأس الأحمر يتحرك، وكل خطوة تحت الأخرى. جرّب 1001 و 101.",
+ formal:"TM: Q={Q0,Q1,Q2,Q3,Q33,Q4,Q5,Q6,Q7}, Γ={0,1,X,Y,$}, F={Q7}",
+ steps:[
+  ["نقرأ أيسر رمز ونعلّمه","Q0: 1→X/R إلى Q1  |  0→Y/R إلى Q2","ماذا فعلنا؟ علّمنا الرمز الأيسر بعلامة تدل على قيمته: X تعني كان 1 و Y تعني كان 0، وحفظنا القيمة في الحالة Q1 أو Q2 أثناء الذهاب يميناً."],
+  ["نذهب لآخر الشريط","Q1/Q2: نتجاوز 0,1 يميناً، وعند X/Y/$ نرجع خطوة L","ماذا فعلنا؟ مشينا فوق الرموز غير المعالجة حتى أول علامة أو $، فرجعنا خطوة لنقف على أقصى رمز غير معالج يميناً."],
+  ["نطابق الطرف الأيمن","Q3: 1→X/L إلى Q4  |  Q33: 0→Y/L إلى Q5","ماذا فعلنا؟ إذا كان الأيمن مساوياً للأيسر علّمناه بنفس العلامة، وإن خالف لا يوجد انتقال فتُرفض الكلمة. Q3 مخصصة لمطابقة 1 و Q33 لمطابقة 0."],
+  ["نرجع لليسار ونكرر","Q4/Q5: نتجاوز 0,1 يساراً، وعند X/Y نرجع R إلى Q0","ماذا فعلنا؟ عدنا إلى أول رمز غير معالج من اليسار وبدأنا جولة جديدة، فتتقلص المنطقة غير المعالجة من الطرفين."],
+  ["القبول أو الرفض","Q0: X/Y→Q6 ثم $→Q7 ✓  |  1001 ✓  101 ✗  10 ✗","ماذا فعلنا؟ إذا لم يبقَ إلا علامات ووصلنا $ قُبلت. الكلمة فردية الطول مثل 101 يتبقى وسطها رمز بلا مقابل فتُرفض."]],
+ table:[["الحالة","تقرأ","تكتب / تتحرك","إلى"],[["Q0","1 / 0","X,R / Y,R","Q1 / Q2"],["Q1 , Q2","0 , 1","نفسه , R","نفسها"],["Q1 , Q2","X , Y , $","نفسه , L","Q3 / Q33"],["Q3 / Q33","1 / 0","X,L / Y,L","Q4 / Q5"],["Q4 , Q5","0 , 1","نفسه , L","نفسها"],["Q4 , Q5","X , Y","نفسه , R","Q0"],["Q0 → Q6","X , Y ثم $","R ثم L","Q7 قبول"]]],
+ result:"1001 مقبولة بعد تعليم الطرفين X ثم Y، و 101 و 10 مرفوضة.",
+ type:"machine", alphabet:"01", split:"reverseHalf", hint:"الشريط يُحاط بـ $ تلقائياً. جرّب 1001 و 0110 و 101.",
+ examples:[{w:"1001",ok:true},{w:"0110",ok:true},{w:"101",ok:false},{w:"10",ok:false}],
+ machine:{name:"TM — wwᴿ",kind:"tm",start:"Q0",view:[1060,660],wrap:"dollar",accept:["Q7"],
+  states:[["Q0",140,170],["Q1",400,170],["Q3",680,170],["Q4",930,170],
+          ["Q2",400,470],["Q33",680,470,0,"",62],["Q5",930,470],["Q6",140,470],["Q7",140,330,1]],
+  trans:[["Q0","Q1","1","X","R"],["Q0","Q2","0","Y","R"],["Q0","Q6","X","X","R"],["Q0","Q6","Y","Y","R"],
+         ["Q1","Q1","0","0","R"],["Q1","Q1","1","1","R"],["Q1","Q3","X","X","L"],["Q1","Q3","Y","Y","L"],["Q1","Q3","$","$","L"],
+         ["Q2","Q2","0","0","R"],["Q2","Q2","1","1","R"],["Q2","Q33","X","X","L"],["Q2","Q33","Y","Y","L"],["Q2","Q33","$","$","L"],
+         ["Q3","Q4","1","X","L"],["Q33","Q5","0","Y","L"],
+         ["Q4","Q4","0","0","L"],["Q4","Q4","1","1","L"],["Q4","Q0","X","X","R"],["Q4","Q0","Y","Y","R"],
+         ["Q5","Q5","0","0","L"],["Q5","Q5","1","1","L"],["Q5","Q0","X","X","R"],["Q5","Q0","Y","Y","R"],
+         ["Q6","Q6","X","X","R"],["Q6","Q6","Y","Y","R"],["Q6","Q7","$","$","L"]]}},
+
+/* ---------------- Q25 ---------------- */
+{id:25, sec:"القسم 9 — الملزمة 9: Turing Machine", src:"Q25 | HW 2 — Lec 9, p.78",
+ title:"TM للغة 0ⁿ1ⁿ2ⁿ مع n ≥ 1",
+ formula:"L = {0ⁿ1ⁿ2ⁿ | n ≥ 1}        0→A , 1→B , 2→C , X = نهاية",
+ key:["كل جولة تعلّم 0 و 1 و 2 واحدة","A B C علامات المعالجة","X علامة نهاية الشريط","q5 = HALT قبول"],
+ ask:"المطلوب آلة تورينغ للغة التي عجزت عنها PDA في Q22: تساوي أعداد 0 و 1 و 2. قوة TM أنها تستطيع الذهاب والإياب على الشريط مرات كثيرة: كل جولة تعلّم صفراً واحداً A، ثم واحداً واحداً B، ثم اثنين واحداً C، وترجع لبداية الشريط، فإذا لم يبقَ إلا علامات ووصلنا X قُبلت الكلمة في q5. إذا اختلّ أي عدد ستعلق الآلة بلا انتقال وتُرفض الكلمة. الشريط في العملي ينتهي بـ X تلقائياً.",
+ formal:"TM: Q={q0..q5}, Γ={0,1,2,A,B,C,X}, F={q5}",
+ steps:[
+  ["بداية الجولة q0","q0: 0→A/R إلى q1  |  B→q4 للفحص النهائي","ماذا فعلنا؟ علّمنا أول صفر غير معالج بـ A، أما إذا وجدنا B مباشرة فمعناه انتهت الأصفار وبدأ الفحص النهائي."],
+  ["نبحث عن 1 ونعلّمها","q1: نتجاوز 0,B يميناً، ثم 1→B/R إلى q2","ماذا فعلنا؟ مشينا فوق الأصفار الباقية والعلامات حتى أول 1 فعلّمناها B، فإن لم توجد 1 عُلّقت الآلة ورُفضت الكلمة."],
+  ["نبحث عن 2 ونعلّمها","q2: نتجاوز 1,C يميناً، ثم 2→C/L إلى q3","ماذا فعلنا؟ أكملنا الجولة بتعليم 2 واحدة C، فصارت الجولة متوازنة: A و B و C واحدة من كل نوع."],
+  ["نرجع لبداية الشريط","q3: نتجاوز 0,1,B,C يساراً، وعند A نرجع R إلى q0","ماذا فعلنا؟ عدنا لأول صفر غير معالج وبدأنا جولة جديدة، كما في تتبع 001122: جولتان ثم علامات فقط."],
+  ["الفحص النهائي والقبول","q4: نتجاوز B,C يميناً، ثم X→q5 HALT ✓","ماذا فعلنا؟ إذا انتهت الأصفار ولم يبقَ إلا B و C حتى X فالأعداد متساوية. أي 1 أو 2 زائدة ستوقف الآلة بلا انتقال."]],
+ table:[["الحالة","تقرأ","تكتب / تتحرك","إلى"],[["q0","0","A , R","q1"],["q1","0 , B / 1","R / B , R","q1 / q2"],["q2","1 , C / 2","R / C , L","q2 / q3"],["q3","0,1,B,C / A","L / A , R","q3 / q0"],["q0","B","B , R","q4"],["q4","B , C / X","R / X , R","q4 / q5"]]],
+ result:"001122 مقبولة بجولتين، و 012 مقبولة، و 00112 مرفوضة.",
+ type:"machine", alphabet:"012", hint:"يُضاف X في نهاية الشريط تلقائياً. جرّب 001122 و 012 و 00112.",
+ examples:[{w:"001122",ok:true},{w:"012",ok:true},{w:"00112",ok:false},{w:"0011",ok:false}],
+ machine:{name:"TM — 0ⁿ1ⁿ2ⁿ",kind:"tm",start:"q0",view:[1060,640],wrap:"xEnd",accept:["q5"],
+  states:[["q0",170,200],["q1",430,200],["q2",690,200],["q3",930,200],["q4",170,500],["q5",520,500,1]],
+  trans:[["q0","q1","0","A","R"],["q0","q4","B","B","R"],
+         ["q1","q1","0","0","R"],["q1","q1","B","B","R"],["q1","q2","1","B","R"],
+         ["q2","q2","1","1","R"],["q2","q2","C","C","R"],["q2","q3","2","C","L"],
+         ["q3","q3","0","0","L"],["q3","q3","1","1","L"],["q3","q3","B","B","L"],["q3","q3","C","C","L"],["q3","q0","A","A","R"],
+         ["q4","q4","B","B","R"],["q4","q4","C","C","R"],["q4","q5","X","X","R"]]}},
+
+/* ---------------- Q26 ---------------- */
+{id:26, sec:"القسم 9 — الملزمة 9: Turing Machine", src:"Q26 | Lec 9 — Reverse Language",
+ title:"TM لفحص المتناظرة زوجية الطول على {a,b}",
+ formula:"Even Palindrome over {a,b}        اليسار → *  |  المطابق يميناً → Δ",
+ key:["Δ = فراغ / نهاية الشريط","اليسار يُعلّم * والمطابق يُمسح Δ","q1/q2/q3 لمعالجة a و q4/q5/q6 لمعالجة b","HALT قبول عند Δ في q0"],
+ ask:"المطلوب آلة تورينغ تفحص أن الكلمة متناظرة وطولها زوجي. في كل جولة نأخذ أيسر حرف غير معالج ونحوّله إلى * حافظين قيمته في الحالة، نذهب لآخر الشريط، ونمسح الحرف الأخير إلى Δ إذا طابق، ثم نرجع. تحويل الشريط قبل الرسم كما في الملزمة: ababbaba تتحول خطوة خطوة حتى يبقى ****ΔΔΔΔ ثم يقرأ q0 الـ Δ فيقبل. لاحظ أن المسح من اليمين بـ Δ يجعل نهاية الشريط تقترب كل جولة.",
+ formal:"TM: Q={q0..q6,HALT}, Γ={a,b,*,Δ}, F={HALT}",
+ steps:[
+  ["تحويل الشريط قبل الرسم","ababbabaΔ → *babbabΔΔ → **babΔΔΔ → ***bΔΔΔΔ → ****ΔΔΔΔ","ماذا فعلنا؟ عرضنا فكرة الحل على الشريط أولاً: كل جولة تعلّم اليسار * وتمسح المطابق يميناً Δ، حتى لا يبقى إلا نجوم وفراغات."],
+  ["نأخذ أيسر حرف","q0: a→*/R إلى q1  |  b→*/R إلى q4  |  Δ→HALT","ماذا فعلنا؟ حفظنا قيمة الحرف في الحالة: مسار علوي لـ a ومسار سفلي لـ b، وإذا قرأنا Δ فمعناه انتهت المطابقة وقُبلت الكلمة."],
+  ["نذهب لنهاية الشريط","q1/q4: نتجاوز a,b يميناً، وعند Δ نرجع L","ماذا فعلنا؟ مشينا حتى الفراغ ثم رجعنا خطوة لنقف على آخر حرف غير معالج."],
+  ["نطابق ونمسح","q2: a→Δ/L إلى q3  |  q5: b→Δ/L إلى q6","ماذا فعلنا؟ إذا طابق الحرف الأخير المحفوظ مسحناه إلى Δ، وإن خالف لا انتقال فتُرفض الكلمة."],
+  ["نرجع لليسار ونكرر","q3/q6: نتجاوز a,b يساراً، وعند * نرجع R إلى q0","ماذا فعلنا؟ عدنا إلى أول حرف غير معالج بعد النجوم وبدأنا جولة جديدة حتى القبول أو الرفض."]],
+ table:[["الحالة","تقرأ","تكتب / تتحرك","إلى"],[["q0","a / b","* , R","q1 / q4"],["q1 , q4","a , b","نفسه , R","نفسها"],["q1 / q4","Δ","Δ , L","q2 / q5"],["q2 / q5","a / b","Δ , L","q3 / q6"],["q3 , q6","a , b","نفسه , L","نفسها"],["q3 , q6","*","* , R","q0"],["q0","Δ","Δ , L","HALT ✓"]]],
+ result:"ababbaba مقبولة: تتحول إلى ****ΔΔΔΔ ثم HALT. و abab مرفوضة.",
+ type:"machine", alphabet:"ab", split:"reverseHalf", hint:"يُضاف Δ في النهاية تلقائياً. جرّب ababbaba و abba و abab.",
+ examples:[{w:"ababbaba",ok:true},{w:"abba",ok:true},{w:"abab",ok:false},{w:"aa",ok:true}],
+ machine:{name:"TM — Even Palindrome",kind:"tm",start:"q0",view:[1060,680],wrap:"deltaEnd",accept:["HALT"],
+  states:[["q0",150,340],["q1",420,150],["q2",660,150],["q3",910,150],
+          ["q4",420,530],["q5",660,530],["q6",910,530],["HALT",420,340,1,0,66]],
+  trans:[["q0","q1","a","*","R"],["q0","q4","b","*","R"],["q0","HALT","Δ","Δ","L"],
+         ["q1","q1","a","a","R"],["q1","q1","b","b","R"],["q1","q2","Δ","Δ","L"],
+         ["q2","q3","a","Δ","L"],["q3","q3","a","a","L"],["q3","q3","b","b","L"],["q3","q0","*","*","R"],
+         ["q4","q4","a","a","R"],["q4","q4","b","b","R"],["q4","q5","Δ","Δ","L"],
+         ["q5","q6","b","Δ","L"],["q6","q6","a","a","L"],["q6","q6","b","b","L"],["q6","q0","*","*","R"]]}},
+
+/* ---------------- Q27 ---------------- */
+{id:27, sec:"القسم 9 — الملزمة 9: Turing Machine", src:"Q27 | Lec 9 — Duplication Language",
+ title:"TM للغة التكرار ww ومحاكاة 00100010",
+ formula:"L = { ww | w ∈ {0,1}⁺ }        0↔X , 1↔Y , $ حدود , B فراغ",
+ key:["ww تكرار وليست wwᴿ عكساً","المرحلة 1: إيجاد المنتصف من الطرفين","المرحلة 2: استرجاع النصف الأيسر أرقاماً","المرحلة 3: مطابقة الأيمن وتحويله B"],
+ ask:"هذا هو السؤال المرجعي للعرض التفاعلي. المطلوب TM تقبل الكلمات المكوّنة من نصفين متطابقين تماماً بنفس الترتيب ww، وليس معكوسين، ومحاكاة 00100010 حيث w=0010. الحل ثلاث مراحل: أولاً نجد المنتصف بتعليم الرموز من الطرفين معاً 0→X و 1→Y حتى تصبح كل الرموز حروفاً، ثانياً نسترجع النصف الأيسر فقط إلى أرقام، ثالثاً نطابق كل رقم أيسر مع الحرف المقابل في النصف الأيمن ونحوّله إلى B. كل خطوة في العملي تحت الأخرى، والشريط حيّ، والنصفان معروضان أعلى الكلمة.",
+ formal:"TM: Q={Q0..Q9}, Γ={0,1,X,Y,$,B}, F={Q9}   |   00100010 = 0010 | 0010",
+ steps:[
+  ["المرحلة 1: إيجاد المنتصف من الطرفين","$00100010$ → $XXYX XXYX$  (0→X , 1→Y من الطرفين)","ماذا فعلنا؟ علّمنا رمزاً من أقصى اليسار ورمزاً من أقصى اليمين بالتناوب: Q0 يعلّم الأيسر، Q1 يذهب يميناً، Q2 يعلّم الأيمن، Q3 يرجع يساراً. عندما تصبح كل الرموز حروفاً نكون قد وجدنا المنتصف، والنصفان XXYX و XXYX."],
+  ["لماذا تنجح هذه المرحلة؟","عدد الخطوات من الطرفين متساوٍ ⇒ المنتصف في الوسط تماماً","ماذا فعلنا؟ لأننا نعلّم من الطرفين بالتناوب، فلحظة اختفاء آخر رقم نكون قد قسمنا الشريط نصفين متساويين. الكلمة فردية الطول تعلق هنا وتُرفض."],
+  ["المرحلة 2: استرجاع النصف الأيسر فقط","Q4: X→0 , Y→1 يساراً حتى $ ثم Q5   ⇒   $0010 XXYX$","ماذا فعلنا؟ مشينا من المنتصف يساراً نحو $ ونحن نعيد الحروف أرقاماً، فصار الأيسر أرقاماً 0010 والأيمن بقي حروفاً XXYX جاهزاً للمطابقة."],
+  ["المرحلة 3: المطابقة والتحويل إلى B","Q5: 0→X إلى Q6 يبحث عن X فيحوّلها B  |  1→Y إلى Q7 يبحث عن Y","ماذا فعلنا؟ كل رقم أيسر نعلّمه ونحفظ قيمته في الحالة، نعبر إلى النصف الأيمن متجاوزين الأرقام و B، فإذا وجدنا الحرف المطابق حوّلناه B ورجعنا بـ Q8. الحرف المخالف يوقف الآلة فتُرفض الكلمة."],
+  ["القبول","Q5 يقرأ B ⇒ Q9 (B,B/L) ACCEPTED ✓","ماذا فعلنا؟ عندما تنتهي أرقام النصف الأيسر ويقرأ Q5 أول B فمعناه تطابق النصفان حرفاً بحرف بنفس الترتيب، فنقبل في Q9. جرّب 010011 وستُرفض لأن النصفين 010 و 011 غير متطابقين."]],
+ table:[["الحالة","تقرأ","تكتب / تتحرك","إلى"],[["Q0","0 / 1","X,R / Y,R","Q1"],["Q1","0,1 / X,Y,$","R / L","Q1 / Q2"],["Q2","0 / 1","X,L / Y,L","Q3"],["Q3","0,1 / X,Y","L / R","Q3 / Q0"],["Q0","X / Y","نفسه , L","Q4"],["Q4","X / Y / $","0,L / 1,L / $,R","Q4 / Q4 / Q5"],["Q5","0 / 1 / B","X,R / Y,R / B,L","Q6 / Q7 / Q9"],["Q6 / Q7","0,1,B / X أو Y","R / B,L","نفسها / Q8"],["Q8","0,1,B / X,Y","L / R","Q8 / Q5"]]],
+ result:"00100010 مقبولة: المنتصف XXYX|XXYX ثم استرجاع 0010 ثم مطابقة B حتى Q9.",
+ type:"machine", alphabet:"01", split:"half", hint:"الشريط يُحاط بـ $ تلقائياً والنصفان معروضان أعلاه. جرّب 00100010 و 010011 و 101101.",
+ examples:[{w:"00100010",ok:true},{w:"101101",ok:true},{w:"010011",ok:false},{w:"001001",ok:true},{w:"010",ok:false}],
+ machine:{name:"TM — ww",kind:"tm",start:"Q0",view:[1060,680],wrap:"dollar",accept:["Q9"],
+  states:[["Q0",130,160],["Q1",380,160],["Q2",620,160],["Q3",890,160],
+          ["Q4",130,460],["Q5",380,460],["Q6",620,320],["Q7",620,600],["Q8",890,460],["Q9",380,630,1]],
+  trans:[["Q0","Q1","0","X","R"],["Q0","Q1","1","Y","R"],["Q0","Q4","X","X","L"],["Q0","Q4","Y","Y","L"],
+         ["Q1","Q1","0","0","R"],["Q1","Q1","1","1","R"],["Q1","Q2","X","X","L"],["Q1","Q2","Y","Y","L"],["Q1","Q2","$","$","L"],
+         ["Q2","Q3","0","X","L"],["Q2","Q3","1","Y","L"],
+         ["Q3","Q3","0","0","L"],["Q3","Q3","1","1","L"],["Q3","Q0","X","X","R"],["Q3","Q0","Y","Y","R"],
+         ["Q4","Q4","X","0","L"],["Q4","Q4","Y","1","L"],["Q4","Q5","$","$","R"],
+         ["Q5","Q6","0","X","R"],["Q5","Q7","1","Y","R"],["Q5","Q9","B","B","L"],
+         ["Q6","Q6","0","0","R"],["Q6","Q6","1","1","R"],["Q6","Q6","B","B","R"],["Q6","Q8","X","B","L"],
+         ["Q7","Q7","0","0","R"],["Q7","Q7","1","1","R"],["Q7","Q7","B","B","R"],["Q7","Q8","Y","B","L"],
+         ["Q8","Q8","0","0","L"],["Q8","Q8","1","1","L"],["Q8","Q8","B","B","L"],["Q8","Q5","X","X","R"],["Q8","Q5","Y","Y","R"]]}},
+
+/* ---------------- Q28 ---------------- */
+{id:28, sec:"القسم 9 — الملزمة 9: Turing Machine", src:"Q28 | Lec 9, p.75",
+ title:"TM تقبل عدداً فردياً من a",
+ formula:"Σ = {a,b} , Δ = فراغ        q0 = زوجي a , q1 = فردي a",
+ key:["كل a تقلب الحالة بين q0 و q1","b لا تغيّر شيئاً","القبول HALT عند Δ من q1 فقط","aaa مقبولة لأن 3 فردي"],
+ ask:"المطلوب TM تقبل الكلمات التي عدد a فيها فردي، و b لا تؤثر. الآلة هنا بسيطة لأنها لا تحتاج الكتابة على الشريط: حالتان تتذكران زوجية عدد a، كل a تقلب بينهما وكل b تبقينا مكاننا، وعند نهاية الشريط Δ نقبل فقط إذا كنا في q1. هي نفس فكرة DFA الزوجية لكن على شريط TM. تتبع aaa: q0 ثم q1 ثم q0 ثم q1 عند Δ فنقبل.",
+ formal:"TM: Q={q0,q1,HALT}, Σ={a,b}, Γ={a,b,Δ}, F={HALT}",
+ steps:[
+  ["معنى الحالتين","q0 = عدد a زوجي   |   q1 = عدد a فردي","ماذا فعلنا؟ سمّينا الحالات بمعناها، فصارت الانتقالات واضحة: a تقلب و b لا تفعل شيئاً."],
+  ["انتقالات a تقلب","q0 --a,a,R--> q1   |   q1 --a,a,R--> q0","ماذا فعلنا؟ كل a جديدة تغيّر الزوجية، فننتقل للحالة الأخرى ونكتب a كما هي ونتحرك يميناً."],
+  ["انتقالات b محايدة","q0 --b,b,R--> q0   |   q1 --b,b,R--> q1","ماذا فعلنا؟ b لا تدخل في العد، فنبقى في نفس الحالة ونتقدم فقط."],
+  ["القبول عند نهاية الشريط","q1 --Δ,Δ,R--> HALT ✓   |   q0 عند Δ: لا انتقال ✗","ماذا فعلنا؟ الحكم عند Δ فقط: فردي يقبل وزوجي يرفض. جرّب aabaa وعدد a فيها أربعة فتُرفض، و bab فيها a واحدة فتُقبل."]],
+ table:[["الحالة","تقرأ","تكتب / تتحرك","إلى"],[["q0","a / b","a,R / b,R","q1 / q0"],["q1","a / b","a,R / b,R","q0 / q1"],["q1","Δ","Δ , R","HALT ✓"]]],
+ result:"aaa مقبولة: تنتهي في q1 عند Δ فتنتقل إلى HALT.",
+ type:"machine", alphabet:"ab", hint:"يُضاف Δ في النهاية تلقائياً. جرّب aaa و aabaa و bab.",
+ examples:[{w:"aaa",ok:true},{w:"bab",ok:true},{w:"aabaa",ok:false},{w:"bb",ok:false}],
+ machine:{name:"TM — عدد فردي من a",kind:"tm",start:"q0",view:[1040,620],wrap:"deltaEnd",accept:["HALT"],
+  states:[["q0",240,310],["q1",580,310],["HALT",890,310,1,0,72]],
+  trans:[["q0","q1","a","a","R"],["q0","q0","b","b","R"],["q1","q0","a","a","R"],["q1","q1","b","b","R"],["q1","HALT","Δ","Δ","R"]]}},
+
+/* ---------------- Q29 ---------------- */
+{id:29, sec:"القسم 9 — الملزمة 9: Turing Machine", src:"Q29 | Lec 9, p.76",
+ title:"TM تمسح الأصفار البادئة في عدد ثنائي",
+ formula:"00101 → BB101        000 → BB0        B = خلية ممسوحة , Δ = نهاية",
+ key:["امسح 0 البادئة إلى B واحدة واحدة","عند أول 1 توقف واقبل HALT","إذا كلها أصفار أبقِ صفراً واحداً","q2 يرجع خطوة ويعيد كتابة 0"],
+ ask:"المطلوب TM تنظّف عدداً ثنائياً بمسح الأصفار في بدايته، لكن إذا كان العدد كله أصفاراً يجب أن يبقى صفر واحد حتى لا يختفي العدد. نمسح كل 0 بادئة إلى B ونتحرك يميناً، فإذا وجدنا 1 توقفنا وقبلنا لأن بقية العدد كما هي. أما إذا وصلنا Δ دون أي 1 فمعناه كلها أصفار، فنرجع خطوة بـ q2 ونعيد كتابة آخر B إلى 0. هذه آلة تحويل لا مجرد قبول، فانتبه لشكل الشريط النهائي في المحاكاة.",
+ formal:"TM: Q={q0,q1,q2,HALT}, Γ={0,1,B,Δ}, F={HALT}",
+ steps:[
+  ["نبدأ المسح q0","q0: 0→B/R إلى q1  |  1→1/R إلى HALT","ماذا فعلنا؟ إذا بدأ العدد بـ 1 فلا أصفار بادئة وننتهي فوراً، وإذا بدأ بـ 0 مسحناها إلى B وانتقلنا لمرحلة المسح q1."],
+  ["نكمل المسح q1","q1: 0→B/R (حلقة)  |  1→1/R إلى HALT","ماذا فعلنا؟ واصلنا مسح الأصفار البادئة واحدة واحدة حتى أول 1، وعندها توقفنا لأن ما بعدها جزء من العدد. مثال 00101 يصبح BB101."],
+  ["حالة كلها أصفار","q1: Δ→Δ/L إلى q2","ماذا فعلنا؟ وصلنا النهاية دون رؤية 1، أي العدد كله أصفار وقد مسحناها كلها، فيجب استرجاع صفر واحد."],
+  ["استرجاع صفر واحد","q2: B→0/R إلى HALT   |   000Δ → BBBΔ → BB0Δ","ماذا فعلنا؟ رجعنا خطوة لآخر خلية ممسوحة وأعدنا كتابتها 0، فبقي العدد صفراً واحداً كما هو مطلوب."]],
+ table:[["الحالة","تقرأ","تكتب / تتحرك","إلى"],[["q0","0 / 1","B,R / 1,R","q1 / HALT"],["q1","0 / 1","B,R / 1,R","q1 / HALT"],["q1","Δ","Δ , L","q2"],["q2","B","0 , R","HALT ✓"]]],
+ result:"00101 تتحول إلى BB101 ، و 000 تتحول إلى BB0 بإبقاء صفر واحد.",
+ type:"machine", alphabet:"01", hint:"يُضاف Δ في النهاية. جرّب 00101 و 000 و 101 ولاحظ الشريط النهائي.",
+ examples:[{w:"00101",ok:true},{w:"000",ok:true},{w:"101",ok:true},{w:"0",ok:true}],
+ machine:{name:"TM — مسح الأصفار البادئة",kind:"tm",start:"q0",view:[1040,640],wrap:"deltaEnd",accept:["HALT"],
+  states:[["q0",200,220],["q1",540,220],["q2",880,220],["HALT",540,500,1,0,72]],
+  trans:[["q0","q1","0","B","R"],["q0","HALT","1","1","R"],
+         ["q1","q1","0","B","R"],["q1","HALT","1","1","R"],["q1","q2","Δ","Δ","L"],
+         ["q2","HALT","B","0","R"]]}},
+
+/* ---------------- Q30 ---------------- */
+{id:30, sec:"القسم 9 — الملزمة 9: Turing Machine", src:"Q30 | Lec 9, p.77",
+ title:"TM للغة تساوي عدد a وعدد b",
+ formula:"L = { w ∈ {a,b}* | |w|a = |w|b }        a→X , b→Y , Δ حدود",
+ key:["الشريط محاط بـ Δ من الطرفين","كل جولة تعلّم a واحدة و b واحدة","q1 يبحث عن b و q2 يبحث عن a","HALT قبول عند Δ في q0"],
+ ask:"المطلوب TM تقبل الكلمات التي يتساوى فيها عدد a وعدد b بأي ترتيب، وهي لغة Q15 نفسها لكن بآلة تورينغ. كل جولة نعلّم أول حرف غير معالج: إن كان a حوّلناه X وذهبنا بـ q1 نبحث عن b نعلّمها Y، وإن كان b حوّلناه Y وذهبنا بـ q2 نبحث عن a نعلّمها X، ثم نرجع بـ q3 لبداية الشريط. إذا لم يبقَ إلا علامات وقرأ q0 الـ Δ قُبلت الكلمة. مثال abba جولتان ثم HALT.",
+ formal:"TM: Q={q0,q1,q2,q3,HALT}, Γ={a,b,X,Y,Δ}, F={HALT}",
+ steps:[
+  ["بداية الجولة q0","q0: نتجاوز X,Y يميناً  |  a→X/R إلى q1  |  b→Y/R إلى q2  |  Δ→HALT","ماذا فعلنا؟ تخطينا العلامات المعالجة وعلّمنا أول حرف باقٍ، وحفظنا نوعه في الحالة لنبحث عن مقابله. إذا وصلنا Δ فلا حروف باقية وقُبلت الكلمة."],
+  ["البحث عن المقابل","q1: نتجاوز a,Y ثم b→Y/L إلى q3  |  q2: نتجاوز b,X ثم a→X/L إلى q3","ماذا فعلنا؟ بحثنا يميناً عن حرف من النوع الآخر وعلّمناه، فاكتمل زوج واحد a و b. إن لم يوجد مقابل علقت الآلة ورُفضت الكلمة."],
+  ["الرجوع لبداية الشريط","q3: نتجاوز a,b,X,Y يساراً، وعند Δ نرجع R إلى q0","ماذا فعلنا؟ عدنا لأقصى اليسار وبدأنا جولة جديدة من أول علامة، فتتقلص الحروف غير المعالجة زوجاً زوجاً."],
+  ["تتبع abba والقبول","ΔabbaΔ → ΔXYbaΔ → ΔXYYXΔ → HALT ✓","ماذا فعلنا؟ الجولة الأولى علّمت a و b، والثانية علّمت b و a، فبقيت علامات فقط وقبلنا. جرّب aab وستعلق الآلة عند a بلا b مقابلة."]],
+ table:[["الحالة","تقرأ","تكتب / تتحرك","إلى"],[["q0","X , Y / a / b / Δ","R / X,R / Y,R / Δ,L","q0 / q1 / q2 / HALT"],["q1","a , Y / b","R / Y , L","q1 / q3"],["q2","b , X / a","R / X , L","q2 / q3"],["q3","a,b,X,Y / Δ","L / Δ , R","q3 / q0"]]],
+ result:"abba مقبولة بجولتين ثم HALT، و aab مرفوضة لعدم وجود b مقابلة.",
+ type:"machine", alphabet:"ab", hint:"الشريط يُحاط بـ Δ من الطرفين تلقائياً. جرّب abba و aabb و aab.",
+ examples:[{w:"abba",ok:true},{w:"aabb",ok:true},{w:"aab",ok:false},{w:"ba",ok:true}],
+ machine:{name:"TM — |a| = |b|",kind:"tm",start:"q0",view:[1060,660],wrap:"deltaBoth",accept:["HALT"],
+  states:[["q0",190,330],["q1",560,150],["q2",560,510],["q3",900,330],["HALT",190,580,1,0,72]],
+  trans:[["q0","q0","X","X","R"],["q0","q0","Y","Y","R"],["q0","q1","a","X","R"],["q0","q2","b","Y","R"],["q0","HALT","Δ","Δ","L"],
+         ["q1","q1","a","a","R"],["q1","q1","Y","Y","R"],["q1","q3","b","Y","L"],
+         ["q2","q2","b","b","R"],["q2","q2","X","X","R"],["q2","q3","a","X","L"],
+         ["q3","q3","a","a","L"],["q3","q3","b","b","L"],["q3","q3","X","X","L"],["q3","q3","Y","Y","L"],["q3","q0","Δ","Δ","R"]]}}
+];
+
+</script>
+<script>
+/* ============================================================
+   engine.js — محرك المحاكاة والعرض
+   - فحص حقيقي لأي كلمة: DFA / NFA / Moore / Mealy / PDA / TM
+     / Grammar (اشتقاق + أشجار) / Regular Expression (تقطيع)
+   - مؤشر أحمر يتحرك على الأسهم ذهاباً وإياباً
+   - توهج أخضر/أحمر للمسار كاملاً عند النهاية
+   - مساحة عمل عملية ثابتة: لا تمرير للصفحة، التمرير داخل
+     قائمة الخطوات فقط
+   ============================================================ */
+(function(){
+'use strict';
+var root = (typeof window !== 'undefined') ? window : globalThis;
+var ALL = (root.QUESTIONS_1 || []).concat(root.QUESTIONS_2 || []);
+
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function machinesOf(q){ return q.machines || (q.machine ? [q.machine] : []); }
+function stateMap(m){ var o={}; m.states.forEach(function(s){ o[s[0]]={name:s[0],x:s[1],y:s[2],accept:!!s[3],output:s[4],rx:s[5]||52}; }); return o; }
+function edgeKey(a,b){ return a+'>'+b; }
+function transLabel(m,t){
+  if(m.kind==='mealy') return t[2]+'/'+t[3];
+  if(m.kind==='pda') return t[2]+', '+t[3]+' → '+(t[4].length?t[4].join(''):'ε');
+  if(m.kind==='tm') return t[2]+','+t[3]+','+t[4];
+  return t[2];
+}
+function groupEdges(m){
+  var map={}, order=[];
+  m.trans.forEach(function(t){
+    var k=edgeKey(t[0],t[1]);
+    if(!map[k]){ map[k]={from:t[0],to:t[1],labels:[]}; order.push(map[k]); }
+    var lb=transLabel(m,t);
+    if(map[k].labels.indexOf(lb)<0) map[k].labels.push(lb);
+  });
+  return order;
+}
+function verdictStep(accepted,state,explain){
+  return {title: accepted?'✓ ACCEPTED':'✗ REJECTED', explain:explain, from:state,to:state,state:state,edge:null,final:true,accepted:accepted,
+          mem:{kind:'form', text: accepted?'✓ ACCEPTED':'✗ REJECTED'}};
+}
+
+/* ================= محاكاة الآلات ================= */
+function simFinite(q,m,w){
+  var sm=stateMap(m), steps=[], state=m.start, out='';
+  function ioMem(pos){ return {kind:'io', input:w, pos:pos, output:out}; }
+  if(m.kind==='moore'){ out=String(sm[state].output); }
+  steps.push({title:'Start: '+state+(m.kind==='moore'?' / output '+out:''),
+    explain: m.kind==='moore' ? 'بدأنا في حالة البداية '+state+' وطبعنا خرجها '+out+' قبل قراءة أي رمز، لأن خرج Moore على الحالة.'
+           : m.kind==='mealy' ? 'بدأنا في حالة البداية '+state+'. في Mealy لا يوجد خرج بداية، الخرج يظهر على الأسهم.'
+           : 'بدأنا في حالة البداية '+state+' وسنقرأ الكلمة رمزاً رمزاً.',
+    from:state,to:state,state:state,edge:null,mem:ioMem(-1)});
+  for(var i=0;i<w.length;i++){
+    var ch=w[i], t=null;
+    for(var j=0;j<m.trans.length;j++){ if(m.trans[j][0]===state && m.trans[j][2]===ch){ t=m.trans[j]; break; } }
+    if(!t){
+      steps.push({title:state+' --'+ch+'--> Ø', explain:'لا يوجد انتقال من '+state+' عند قراءة '+ch+'، فتوقف المسار وتُرفض الكلمة.',
+        from:state,to:state,state:state,edge:null,mem:ioMem(i)});
+      steps.push(verdictStep(false,state,'توقف المسار قبل نهاية الكلمة، إذن REJECTED.'));
+      return {steps:steps,accepted:false,output:out};
+    }
+    var from=state; state=t[1];
+    var extra='';
+    if(m.kind==='mealy'){ out+=t[3]; extra=' وطبعنا الخرج '+t[3]+' على هذا السهم.'; }
+    if(m.kind==='moore'){ out+=String(sm[state].output); extra=' وخرج الحالة الجديدة '+sm[state].output+' أُضيف لشريط الخرج.'; }
+    steps.push({title:from+' --'+transLabel(m,t)+'--> '+state,
+      explain:'قرأنا الرمز '+ch+' فانتقلنا من '+from+' إلى '+state+'.'+extra,
+      from:from,to:state,state:state,edge:edgeKey(from,state),mem:ioMem(i)});
+  }
+  var accepted;
+  if(m.kind==='moore'||m.kind==='mealy'){ accepted=true; }
+  else accepted=!!sm[state].accept;
+  var why = (m.kind==='moore'||m.kind==='mealy')
+    ? 'انتهى الدخل والخرج الكامل هو: '+out
+    : (accepted ? 'انتهت الكلمة ونحن في حالة القبول '+state+'، إذن ACCEPTED.'
+                : 'انتهت الكلمة ونحن في '+state+' وهي ليست حالة قبول، إذن REJECTED.');
+  var v=verdictStep(accepted,state,why); v.mem=ioMem(w.length-1); steps.push(v);
+  return {steps:steps,accepted:accepted,output:out};
+}
+
+function simNFA(q,m,w){
+  var sm=stateMap(m);
+  /* مجموعات الحالات النشطة لكل موضع */
+  function closure(set){ return set; }
+  function move(set,ch){
+    var nxt=[];
+    set.forEach(function(s){ m.trans.forEach(function(t){ if(t[0]===s&&t[2]===ch&&nxt.indexOf(t[1])<0)nxt.push(t[1]); }); });
+    return nxt;
+  }
+  var active=[[m.start]];
+  for(var i=0;i<w.length;i++) active.push(move(active[i],w[i]));
+  /* بحث عن مسار ناجح */
+  var queue=[{state:m.start,idx:0,parent:null,via:null}], seen={}, goal=null;
+  seen[m.start+'|0']=1;
+  while(queue.length){
+    var cur=queue.shift();
+    if(cur.idx===w.length && sm[cur.state].accept){ goal=cur; break; }
+    if(cur.idx>=w.length) continue;
+    m.trans.forEach(function(t){
+      if(t[0]===cur.state && t[2]===w[cur.idx]){
+        var k=t[1]+'|'+(cur.idx+1);
+        if(!seen[k]){ seen[k]=1; queue.push({state:t[1],idx:cur.idx+1,parent:cur,via:t}); }
+      }
+    });
+  }
+  var steps=[];
+  steps.push({title:'Start: {'+m.start+'}', explain:'بدأنا في '+m.start+'. في NFA نتتبع كل الحالات الممكنة معاً، وهي معروضة يساراً في كل خطوة.',
+    from:m.start,to:m.start,state:m.start,edge:null,mem:{kind:'set',set:active[0],input:w,pos:-1}});
+  if(goal){
+    var path=[], n=goal;
+    while(n.parent){ path.unshift(n); n=n.parent; }
+    path.forEach(function(node,ix){
+      var t=node.via;
+      steps.push({title:t[0]+' --'+t[2]+'--> '+t[1],
+        explain:'قرأنا '+t[2]+' فأصبحت الحالات النشطة {'+active[ix+1].join(', ')+'}. هذا هو المسار الناجح الذي يضيء بالأحمر.',
+        from:t[0],to:t[1],state:t[1],edge:edgeKey(t[0],t[1]),mem:{kind:'set',set:active[ix+1],input:w,pos:ix}});
+    });
+    var v=verdictStep(true,goal.state,'انتهت الكلمة وإحدى الحالات النشطة هي حالة القبول '+goal.state+'، ويكفي نجاح مسار واحد في NFA، إذن ACCEPTED.');
+    v.mem={kind:'set',set:active[w.length],input:w,pos:w.length-1}; steps.push(v);
+    return {steps:steps,accepted:true};
+  }
+  for(var k=0;k<w.length;k++){
+    var curSet=active[k], nxtSet=active[k+1];
+    steps.push({title:'{'+curSet.join(',')+'} --'+w[k]+'--> {'+(nxtSet.join(',')||'Ø')+'}',
+      explain: nxtSet.length ? 'قرأنا '+w[k]+' فأصبحت الحالات النشطة {'+nxtSet.join(', ')+'}.'
+                              : 'قرأنا '+w[k]+' فماتت كل المسارات ولم تبقَ أي حالة نشطة.',
+      from:curSet[0]||m.start,to:nxtSet[0]||curSet[0]||m.start,state:nxtSet[0]||curSet[0]||m.start,edge:null,
+      mem:{kind:'set',set:nxtSet,input:w,pos:k}});
+    if(!nxtSet.length) break;
+  }
+  var lastState=(active[Math.min(w.length,active.length-1)][0])||m.start;
+  var v2=verdictStep(false,lastState,'انتهت الكلمة ولا توجد حالة قبول بين الحالات النشطة {'+active[w.length].join(', ')+' }، إذن REJECTED.');
+  v2.mem={kind:'set',set:active[w.length],input:w,pos:w.length-1}; steps.push(v2);
+  return {steps:steps,accepted:false};
+}
+
+function simPDA(q,m,w){
+  var sm=stateMap(m);
+  var start={state:m.start,idx:0,stack:(m.stack0||['z0']).slice(),parent:null,via:null};
+  var queue=[start], seen={}, goal=null, best=start, guard=0;
+  seen[start.state+'|0|'+start.stack.join(',')]=1;
+  while(queue.length && guard++<30000){
+    var cur=queue.shift();
+    if(cur.idx>best.idx || (cur.idx===best.idx && cur.stack.length<best.stack.length)) best=cur;
+    if(cur.idx===w.length && sm[cur.state].accept){ goal=cur; break; }
+    m.trans.forEach(function(t){
+      var read=t[2], pop=t[3], push=t[4];
+      if(t[0]!==cur.state) return;
+      if(cur.stack[0]!==pop) return;
+      var nidx=cur.idx;
+      if(read==='ε'){ /* انتقال فارغ */ }
+      else { if(cur.idx>=w.length || w[cur.idx]!==read) return; nidx=cur.idx+1; }
+      var nstack=push.concat(cur.stack.slice(1));
+      if(nstack.length>2*w.length+6) return;
+      var k=t[1]+'|'+nidx+'|'+nstack.join(',');
+      if(seen[k]) return; seen[k]=1;
+      queue.push({state:t[1],idx:nidx,stack:nstack,parent:cur,via:t});
+    });
+  }
+  var end=goal||best, path=[], n=end;
+  while(n){ path.unshift(n); n=n.parent; }
+  var steps=[];
+  path.forEach(function(cfg,ix){
+    var rem=w.slice(cfg.idx)||'ε', stk=cfg.stack.join('')||'ε';
+    if(ix===0){
+      steps.push({title:'('+cfg.state+', '+rem+', '+stk+')',
+        explain:'بدأنا في '+cfg.state+' والمكدس فيه z0 في القاع. الصيغة (الحالة، باقي الدخل، المكدس من القمة للقاع).',
+        from:cfg.state,to:cfg.state,state:cfg.state,edge:null,mem:{kind:'stack',stack:cfg.stack.slice(),input:w,pos:-1}});
+    } else {
+      var t=cfg.via, prev=path[ix-1];
+      var act = t[2]==='ε' ? 'انتقال ε دون قراءة دخل' : 'قرأنا '+t[2];
+      var pushTxt = t[4].length ? 'دفعنا '+t[4].join('') : 'لم ندفع شيئاً';
+      steps.push({title:'⊢ ('+cfg.state+', '+rem+', '+stk+')',
+        explain:act+'، سحبنا '+t[3]+' من قمة المكدس و'+pushTxt+'، وانتقلنا من '+prev.state+' إلى '+cfg.state+'. راقب المكدس الحي يساراً.',
+        from:prev.state,to:cfg.state,state:cfg.state,edge:edgeKey(prev.state,cfg.state),
+        mem:{kind:'stack',stack:cfg.stack.slice(),input:w,pos:cfg.idx-1}});
+    }
+  });
+  var accepted=!!goal;
+  var why = accepted ? 'انتهت الكلمة ونحن في حالة القبول '+end.state+' والمكدس عاد إلى z0، إذن ACCEPTED.'
+    : (end.idx<w.length ? 'توقفنا عند الرمز '+(w[end.idx]||'')+' فلا يوجد انتقال مناسب من '+end.state+' بقمة مكدس '+(end.stack[0]||'ε')+'، إذن REJECTED.'
+                        : 'انتهت الكلمة لكننا في '+end.state+' والمكدس فيه '+(end.stack.join('')||'ε')+' فلم يتحقق شرط القبول، إذن REJECTED.');
+  var v=verdictStep(accepted,end.state,why);
+  v.mem={kind:'stack',stack:end.stack.slice(),input:w,pos:w.length-1}; steps.push(v);
+  return {steps:steps,accepted:accepted};
+}
+
+function simTM(q,m,w){
+  var tape, head, blank='Δ';
+  if(m.wrap==='dollar'){ tape=['$'].concat(w.split(''),['$']); head=1; blank='$'; }
+  else if(m.wrap==='deltaBoth'){ tape=['Δ'].concat(w.split(''),['Δ']); head=1; }
+  else if(m.wrap==='xEnd'){ tape=w.split('').concat(['X']); head=0; }
+  else { tape=w.split('').concat(['Δ']); head=0; }
+  if(w.length===0 && m.wrap!=='dollar' && m.wrap!=='deltaBoth'){ tape=[blank]; head=0; }
+  var state=m.start, steps=[];
+  function mem(){ return {kind:'tape',tape:tape.slice(),head:head,state:state}; }
+  steps.push({title:'Start: '+state+'  |  '+tape.join(''),
+    explain:'الشريط جاهز والرأس الأحمر على أول خلية، والحالة '+state+'. كل خطوة: نقرأ الخلية، نكتب، نتحرك يميناً R أو يساراً L.',
+    from:state,to:state,state:state,edge:null,mem:mem()});
+  var accepted=false, guard=0;
+  while(guard++<3000){
+    if((m.accept||[]).indexOf(state)>=0){ accepted=true; break; }
+    var read=tape[head], t=null;
+    for(var j=0;j<m.trans.length;j++){ if(m.trans[j][0]===state && m.trans[j][2]===read){ t=m.trans[j]; break; } }
+    if(!t) break;
+    var from=state; tape[head]=t[3]; state=t[1];
+    head += (t[4]==='R'?1:-1);
+    if(head<0){ tape.unshift(blank); head=0; }
+    if(head>=tape.length){ tape.push(blank); }
+    steps.push({title:from+' --'+read+','+t[3]+','+t[4]+'--> '+state,
+      explain:'قرأنا '+read+' فكتبنا '+t[3]+' وتحركنا '+(t[4]==='R'?'يميناً':'يساراً')+' وانتقلنا من '+from+' إلى '+state+'. الشريط الآن: '+tape.join(''),
+      from:from,to:state,state:state,edge:edgeKey(from,state),mem:mem()});
+  }
+  if((m.accept||[]).indexOf(state)>=0) accepted=true;
+  var why = accepted ? 'وصلنا إلى حالة القبول '+state+' والشريط النهائي '+tape.join('')+'، إذن ACCEPTED.'
+                     : 'لا يوجد انتقال من '+state+' عند قراءة '+tape[head]+' فتوقفت الآلة، إذن REJECTED. الشريط: '+tape.join('');
+  var v=verdictStep(accepted,state,why); v.mem=mem(); steps.push(v);
+  return {steps:steps,accepted:accepted,tape:tape.join('')};
+}
+
+function simRE(q,m,w){
+  var inL1=/^(ab*c|d*)$/.test(w);
+  /* تقطيع w إلى قطع d أو ab*c */
+  var memo={};
+  function parse(i){
+    if(i===w.length) return [];
+    if(memo[i]!==undefined) return memo[i];
+    var res=null;
+    if(w[i]==='d'){ var r=parse(i+1); if(r) res=[{piece:'d',node:'d'}].concat(r); }
+    if(!res && w[i]==='a'){
+      var j=i+1; while(j<w.length && w[j]==='b') j++;
+      if(j<w.length && w[j]==='c'){ var r2=parse(j+1); if(r2) res=[{piece:w.slice(i,j+1),node:'ab*c'}].concat(r2); }
+    }
+    memo[i]=res; return res;
+  }
+  var pieces=parse(0), steps=[];
+  steps.push({title:'Start: '+ (w||'ε'), explain:'سنقطّع الكلمة إلى قطع مسموحة: إما d واحدة وإما ab*c، ونكرر الاختيار لأن النجمة خارج القوس.',
+    from:'start',to:'start',state:'start',edge:null,mem:{kind:'form',text:w||'ε'}});
+  if(pieces){
+    var done='';
+    if(pieces.length===0){
+      steps.push({title:'start --ε--> accept',explain:'الكلمة الفارغة مقبولة لأن التكرار صفر مرة مسموح.',
+        from:'start',to:'accept',state:'accept',edge:edgeKey('start','accept'),mem:{kind:'form',text:'ε'}});
+    }
+    pieces.forEach(function(p,ix){
+      var fromNode = ix===0 ? 'start' : 'repeat *';
+      done+=p.piece;
+      steps.push({title:fromNode+' --> '+p.node+'  ('+p.piece+')',
+        explain:'أخذنا القطعة '+p.piece+' وهي من نوع '+p.node+'. المقطوع حتى الآن: '+done+(done.length<w.length?' والباقي: '+w.slice(done.length):' ولم يتبقَّ شيء.'),
+        from:fromNode,to:p.node,state:p.node,edge:edgeKey(fromNode,p.node),mem:{kind:'form',text:done+' | '+w.slice(done.length)}});
+      steps.push({title:p.node+' --> repeat *',
+        explain:'اكتملت القطعة فرجعنا لنقطة التكرار لنختار قطعة جديدة أو ننتهي.',
+        from:p.node,to:'repeat *',state:'repeat *',edge:edgeKey(p.node,'repeat *'),mem:{kind:'form',text:done+' | '+w.slice(done.length)}});
+    });
+    if(pieces.length){
+      steps.push({title:'repeat * --ε--> accept',explain:'انتهت الكلمة بعد قطع كاملة فقط، فننتقل للقبول.',
+        from:'repeat *',to:'accept',state:'accept',edge:edgeKey('repeat *','accept'),mem:{kind:'form',text:pieces.map(function(p){return p.piece;}).join(' · ')}});
+    }
+  } else {
+    steps.push({title:'لا يوجد تقطيع كامل',explain:'مهما حاولنا تقطيع '+(w||'ε')+' إلى d أو ab*c سيتبقى جزء لا يطابق أي قطعة، فالكلمة ليست في اللغة الثانية.',
+      from:'start',to:'start',state:'start',edge:null,mem:{kind:'form',text:w||'ε'}});
+  }
+  var accepted=!!pieces;
+  var why='اللغة الأولى L(ab*c + d*): '+(inL1?'∈ مقبولة':'∉ مرفوضة')+'  |  اللغة الثانية L((ab*c + d)*): '+(accepted?'∈ مقبولة بالتقطيع '+(pieces.map(function(p){return '('+p.piece+')';}).join('')||'ε'):'∉ مرفوضة')+'.';
+  var v=verdictStep(accepted,accepted?'accept':'start',why);
+  v.mem={kind:'form',text:why}; steps.push(v);
+  return {steps:steps,accepted:accepted,inL1:inL1};
+}
+
+/* ================= القواعد والأشجار ================= */
+function cloneTree(t){ return JSON.parse(JSON.stringify(t)); }
+function leaves(t){ if(!t.ch) return [t]; var o=[]; t.ch.forEach(function(c){ o=o.concat(leaves(c)); }); return o; }
+function formOf(t){ return leaves(t).map(function(l){ return l.s==='ε'?'':l.s; }).join(''); }
+function formDisplay(t){ var ls=leaves(t).map(function(l){return l.s;}); return ls.join('')||'ε'; }
+function minYields(prod){
+  var min={}, changed=true, guard=0;
+  Object.keys(prod).forEach(function(k){ min[k]=Infinity; });
+  while(changed && guard++<50){
+    changed=false;
+    Object.keys(prod).forEach(function(k){
+      prod[k].forEach(function(rhs){
+        var sum=0;
+        rhs.split('').forEach(function(s){ sum += (s==='ε'?0:(prod[s]!==undefined?min[s]:1)); });
+        if(sum<min[k]){ min[k]=sum; changed=true; }
+      });
+    });
+  }
+  return min;
+}
+function findTrees(grammar,w,maxTrees){
+  maxTrees=maxTrees||3;
+  var prod=grammar.prod, min=minYields(prod), results=[], seenTree={};
+  var startTree={s:grammar.start,ch:null};
+  var queue=[{tree:startTree,forms:[grammar.start],depth:0}];
+  var seenForm={}, guard=0;
+  function isSubseq(terms){
+    var i=0; for(var k=0;k<w.length && i<terms.length;k++){ if(w[k]===terms[i]) i++; }
+    return i===terms.length;
+  }
+  while(queue.length && guard++<80000 && results.length<maxTrees){
+    var cur=queue.shift(), ls=leaves(cur.tree);
+    var expandIdx=-1;
+    for(var i=0;i<ls.length;i++){ if(!ls[i].ch && prod[ls[i].s]){ expandIdx=i; break; } }
+    if(expandIdx<0){
+      if(formOf(cur.tree)===w){
+        var key=JSON.stringify(cur.tree);
+        if(!seenTree[key]){ seenTree[key]=1; results.push({tree:cur.tree,forms:cur.forms}); }
+      }
+      continue;
+    }
+    if(cur.depth>42) continue;
+    var nt=ls[expandIdx].s;
+    prod[nt].forEach(function(rhs){
+      var nt2=cloneTree(cur.tree), ls2=leaves(nt2);
+      ls2[expandIdx].ch = rhs.split('').map(function(s){ return {s:s,ch:null}; });
+      var ls3=leaves(nt2);
+      var terms=ls3.filter(function(l){ return !prod[l.s] && l.s!=='ε'; }).map(function(l){return l.s;});
+      if(!isSubseq(terms)) return;
+      var minTotal=0;
+      ls3.forEach(function(l){ minTotal += (l.s==='ε'?0:(prod[l.s]!==undefined?min[l.s]:1)); });
+      if(minTotal>w.length) return;
+      if(ls3.length>w.length+9) return;
+      var f=formDisplay(nt2);
+      seenForm[f]=(seenForm[f]||0)+1;
+      if(seenForm[f]>6) return;
+      queue.push({tree:nt2,forms:cur.forms.concat([f]),depth:cur.depth+1});
+    });
+  }
+  return results;
+}
+function simGrammar(q,w){
+  var g=q.grammar, trees=findTrees(g,w,3);
+  var unambigTree = g.unambig ? (findTrees(g.unambig,w,1)[0]||null) : null;
+  var steps=[];
+  if(trees.length){
+    var forms=trees[0].forms;
+    forms.forEach(function(f,ix){
+      steps.push({title:(ix===0?'':'⇒ ')+f,
+        explain: ix===0 ? 'بدأنا من رمز البداية '+g.start+' وسنشتق الكلمة '+(w||'ε')+' خطوة خطوة، والشجرة مرسومة من الأعلى في جهة الرسم.'
+                        : 'طبّقنا قاعدة واحدة على أيسر رمز غير طرفي فأصبحت الصيغة الجملية '+f+'.',
+        from:null,to:null,state:null,edge:null,mem:{kind:'form',text:f}});
+    });
+    var note = trees.length>1
+      ? 'وجدنا '+trees.length+' أشجار اشتقاق مختلفة لنفس الكلمة، وهذا هو الغموض. الأشجار مرسومة من الأعلى والكلمة مع الرسم، والشرح تحت الرسم.'
+      : 'وجدنا شجرة اشتقاق واحدة فقط لهذه الكلمة.';
+    var v=verdictStep(true,null,'وصلنا إلى '+(w||'ε')+' واختفت كل الرموز غير الطرفية، إذن الكلمة في اللغة. '+note);
+    v.mem={kind:'form',text:w||'ε'}; steps.push(v);
+    return {steps:steps,accepted:true,trees:trees,unambigTree:unambigTree};
+  }
+  steps.push({title:g.start,explain:'بدأنا من '+g.start+' وحاولنا اشتقاق '+(w||'ε')+' بكل الطرق الممكنة.',
+    from:null,to:null,state:null,edge:null,mem:{kind:'form',text:g.start}});
+  var v2=verdictStep(false,null,'لا يوجد أي اشتقاق ينتج '+(w||'ε')+' من هذه القواعد، إذن الكلمة ليست في اللغة REJECTED.');
+  v2.mem={kind:'form',text:w||'ε'}; steps.push(v2);
+  return {steps:steps,accepted:false,trees:[],unambigTree:unambigTree};
+}
+
+function simulate(q,w,machineIdx){
+  w=String(w==null?'':w).replace(/\s+/g,'');
+  if(q.type==='grammar') return simGrammar(q,w);
+  var m=machinesOf(q)[machineIdx||0];
+  if(m.kind==='tm') w=w.replace(/[$ΔXB*]/g,'');
+  if(q.alphabet){
+    for(var i=0;i<w.length;i++){
+      if(q.alphabet.indexOf(w[i])<0){
+        var steps=[{title:'رمز غير مسموح: '+w[i],explain:'الرمز '+w[i]+' ليس من أبجدية هذا السؤال {'+q.alphabet.split('').join(', ')+'}، فالكلمة مرفوضة مباشرة.',
+          from:m.start,to:m.start,state:m.start,edge:null,mem:{kind:'form',text:w}}];
+        steps.push(verdictStep(false,m.start,'رمز خارج الأبجدية، إذن REJECTED.'));
+        return {steps:steps,accepted:false};
+      }
+    }
+  }
+  if(m.kind==='re') return simRE(q,m,w);
+  if(m.kind==='nfa') return simNFA(q,m,w);
+  if(m.kind==='pda') return simPDA(q,m,w);
+  if(m.kind==='tm') return simTM(q,m,w);
+  return simFinite(q,m,w);
+}
+if(typeof module!=='undefined' && module.exports){
+  module.exports={simulate:simulate,findTrees:findTrees,ALL:ALL};
+}
+if(typeof document==='undefined') return;
+
+/* ================= العرض ================= */
+var $=function(id){ return document.getElementById(id); };
+var current=null, machineIdx=0, sim=null, stepIdx=0, playing=false, playToken=0, hideResult=false, animToken=0;
+var svgUid=0;
+
+function sections(){
+  var out=[], seen={};
+  ALL.forEach(function(q){ if(!seen[q.sec]){ seen[q.sec]=[]; out.push(q.sec); } seen[q.sec].push(q); });
+  return out.map(function(s){ return {name:s,qs:seen[s]}; });
+}
+function buildNav(){
+  var html='';
+  sections().forEach(function(sec){
+    html+='<div class="side-sec">'+esc(sec.name)+'</div>';
+    sec.qs.forEach(function(q){
+      html+='<button class="side-item" data-q="'+q.id+'" data-search="q'+q.id+' '+esc(q.title.toLowerCase())+' '+esc(sec.name.toLowerCase())+'"><span class="n">Q'+q.id+'</span><span class="t">'+esc(q.title)+'</span></button>';
+    });
+  });
+  $('sideNav').innerHTML=html;
+  var ch='';
+  sections().forEach(function(sec){
+    ch+='<div class="index-sec"><h4>'+esc(sec.name)+'</h4><div class="index-grid">';
+    sec.qs.forEach(function(q){
+      ch+='<button class="index-card" data-q="'+q.id+'"><b>Q'+q.id+'</b><span>'+esc(q.title)+'</span></button>';
+    });
+    ch+='</div></div>';
+  });
+  $('coverIndex').innerHTML=ch;
+  document.querySelectorAll('[data-q]').forEach(function(b){
+    b.addEventListener('click',function(){ openQuestion(+b.getAttribute('data-q'),'theory'); $('sidebar').classList.remove('open'); });
+  });
+}
+
+/* ----- رسم الآلة SVG ----- */
+function machineSVG(m,opts){
+  opts=opts||{};
+  var sm=stateMap(m), view=m.view||[1040,620], W=view[0], H=view[1], uid='u'+(++svgUid);
+  var edges=groupEdges(m), keys={};
+  edges.forEach(function(e){ keys[edgeKey(e.from,e.to)]=1; });
+  var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" dir="ltr">';
+  s+='<defs>'
+    +'<marker id="arrow'+uid+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33536F"/></marker>'
+    +'<marker id="arrowRed'+uid+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DC2626"/></marker>'
+    +'<marker id="arrowGreen'+uid+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#22C55E"/></marker>'
+    +'</defs>';
+  /* الأسهم أولاً */
+  edges.forEach(function(e,ei){
+    var A=sm[e.from], B=sm[e.to], k=edgeKey(e.from,e.to);
+    var cls='edge';
+    if(opts.glow && opts.traversed && opts.traversed[k]) cls+=' '+(opts.glow==='ok'?'glow-ok':'glow-bad');
+    else if(opts.hot===k) cls+=' hot';
+    else if(opts.traversed && opts.traversed[k]) cls+=' traversed';
+    var marker = cls.indexOf('hot')>=0||cls.indexOf('glow-bad')>=0 ? 'arrowRed'+uid
+               : cls.indexOf('glow-ok')>=0 ? 'arrowGreen'+uid : 'arrow'+uid;
+    var d, lx, ly;
+    if(e.from===e.to){
+      var above = (A.y < H/2) || (Math.abs(A.y-H/2)<70 && ei%2===0);
+      var dir = above?-1:1, ry=46;
+      var x1=A.x-A.rx*0.55, x2=A.x+A.rx*0.55, y0=A.y+dir*ry*0.82;
+      d='M '+x1+' '+y0+' C '+(A.x-A.rx-34)+' '+(A.y+dir*(ry+92))+', '+(A.x+A.rx+34)+' '+(A.y+dir*(ry+92))+', '+x2+' '+y0;
+      lx=A.x; ly=A.y+dir*(ry+88);
+    } else {
+      var dx=B.x-A.x, dy=B.y-A.y, dist=Math.hypot(dx,dy)||1, ux=dx/dist, uy=dy/dist, px=-uy, py=ux;
+      var off = keys[edgeKey(e.to,e.from)] ? 40 : 14;
+      var sx=A.x+ux*(A.rx+3), sy=A.y+uy*44, ex=B.x-ux*(B.rx+11), ey=B.y-uy*44;
+      var cx=(sx+ex)/2+px*off, cy=(sy+ey)/2+py*off;
+      d='M '+sx+' '+sy+' Q '+cx+' '+cy+' '+ex+' '+ey;
+      lx=0.25*sx+0.5*cx+0.25*ex+px*13; ly=0.25*sy+0.5*cy+0.25*ey+py*13;
+    }
+    s+='<path class="'+cls+'" data-from="'+esc(e.from)+'" data-to="'+esc(e.to)+'" d="'+d+'" style="marker-end:url(#'+marker+')"/>';
+    var lines=e.labels;
+    var joined=lines.join(' , ');
+    if(joined.length<=16) lines=[joined];
+    var maxLen=Math.max.apply(null,lines.map(function(l){return l.length;}));
+    var bw=maxLen*9.6+16, bh=lines.length*20+8;
+    s+='<rect class="edge-label-bg" x="'+(lx-bw/2)+'" y="'+(ly-bh/2)+'" width="'+bw+'" height="'+bh+'" rx="7"/>';
+    lines.forEach(function(l,li){
+      s+='<text class="edge-label" x="'+lx+'" y="'+(ly+(li-(lines.length-1)/2)*20+6)+'">'+esc(l)+'</text>';
+    });
+  });
+  /* سهم البداية */
+  var st=sm[m.start];
+  s+='<line class="start-arrow" x1="'+(st.x-st.rx-56)+'" y1="'+st.y+'" x2="'+(st.x-st.rx-7)+'" y2="'+st.y+'" style="marker-end:url(#arrow'+uid+')"/>';
+  s+='<text class="edge-label" x="'+(st.x-st.rx-56)+'" y="'+(st.y-14)+'" style="font-size:14px">start</text>';
+  /* الحالات */
+  m.states.forEach(function(sv){
+    var stt=sm[sv[0]], cls='state';
+    if(opts.finalState===sv[0] && opts.glow) cls+= opts.glow==='ok'?' final-ok':' final-bad';
+    else if(opts.current===sv[0]) cls+=' current';
+    s+='<g class="'+cls+'" data-state="'+esc(sv[0])+'">';
+    s+='<ellipse class="state-circle" cx="'+stt.x+'" cy="'+stt.y+'" rx="'+stt.rx+'" ry="46"/>';
+    if(stt.accept) s+='<ellipse class="state-circle accept-ring" cx="'+stt.x+'" cy="'+stt.y+'" rx="'+(stt.rx-8)+'" ry="38"/>';
+    if(stt.output!==undefined && stt.output!=='' && stt.output!==0){
+      s+='<text class="state-label" x="'+stt.x+'" y="'+(stt.y-9)+'">'+esc(sv[0])+'</text>';
+      s+='<text class="state-out" x="'+stt.x+'" y="'+(stt.y+19)+'">/ '+esc(stt.output)+'</text>';
+    } else {
+      var fs = sv[0].length>7 ? 17 : 21;
+      s+='<text class="state-label" x="'+stt.x+'" y="'+stt.y+'" style="font-size:'+fs+'px">'+esc(sv[0])+'</text>';
+    }
+    s+='</g>';
+  });
+  s+='<circle class="red-dot" r="11" cx="-50" cy="-50" style="display:none"/>';
+  s+='</svg>';
+  return s;
+}
+
+/* ----- رسم أشجار الاشتقاق ----- */
+function layoutTree(node){
+  var leafCount=0, maxDepth=0;
+  (function walk(n,d){
+    maxDepth=Math.max(maxDepth,d);
+    if(!n.ch){ n._x=leafCount++; n._d=d; return; }
+    n.ch.forEach(function(c){ walk(c,d+1); });
+    n._x=(n.ch[0]._x+n.ch[n.ch.length-1]._x)/2; n._d=d;
+  })(node,0);
+  return {leaves:Math.max(leafCount,1),depth:maxDepth};
+}
+function drawTree(node,x0,y0,w,h,prod){
+  var info=layoutTree(node), s='';
+  var dx=w/info.leaves, dy=info.depth? h/info.depth : h;
+  function px(n){ return x0+dx*(n._x+0.5); }
+  function py(n){ return y0+dy*n._d; }
+  (function edges(n){
+    if(!n.ch) return;
+    n.ch.forEach(function(c){
+      s+='<line class="tree-edge" x1="'+px(n)+'" y1="'+(py(n)+15)+'" x2="'+px(c)+'" y2="'+(py(c)-17)+'"/>';
+      edges(c);
+    });
+  })(node);
+  (function nodes(n){
+    var isNT=!!prod[n.s];
+    var cls='tree-node'+(n.s==='ε'?' eps':(!isNT?' term':''));
+    s+='<circle cx="'+px(n)+'" cy="'+py(n)+'" r="16" fill="'+(isNT?'#EAF6F7':'#F0FDF4')+'" stroke="'+(isNT?'#2E6F7E':'#16A34A')+'" stroke-width="2"/>';
+    s+='<text class="'+cls+'" x="'+px(n)+'" y="'+(py(n)+7)+'">'+esc(n.s)+'</text>';
+    if(n.ch) n.ch.forEach(nodes);
+  })(node);
+  return s;
+}
+function treesSVG(q,simRes,w){
+  var W=1040,H=640,s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" dir="ltr">';
+  s+='<text class="tree-word" x="'+(W/2)+'" y="42">'+esc(w||'ε')+'</text>';
+  var trees=simRes.trees||[];
+  if(!trees.length){
+    s+='<text class="tree-title" x="'+(W/2)+'" y="300" style="fill:#DC2626;font-size:30px">✗ لا توجد شجرة اشتقاق لهذه الكلمة</text>';
+    s+='</svg>'; return s;
+  }
+  var hasU=!!simRes.unambigTree;
+  var mainH=hasU?330:520, n=Math.min(trees.length,3), bw=W/n;
+  trees.slice(0,3).forEach(function(tr,i){
+    s+='<text class="tree-title" x="'+(bw*i+bw/2)+'" y="82">'+(n>1?('شجرة اشتقاق '+(i+1)):'شجرة الاشتقاق الواحدة')+'</text>';
+    s+=drawTree(cloneTree(tr.tree), bw*i+26, 118, bw-52, mainH-70, q.grammar.prod);
+  });
+  if(hasU){
+    s+='<line x1="40" y1="452" x2="'+(W-40)+'" y2="452" stroke="#C9A227" stroke-width="3" stroke-dasharray="10 7"/>';
+    s+='<text class="tree-title" x="'+(W/2)+'" y="488" style="fill:#16A34A">✓ الشجرة الواحدة بعد إزالة الغموض: '+esc(q.grammar.unambig.label)+'</text>';
+    s+=drawTree(cloneTree(simRes.unambigTree.tree), W/2-190, 522, 380, 96, q.grammar.unambig.prod);
+  }
+  s+='</svg>';
+  return s;
+}
+
+/* ----- الذاكرة ----- */
+function memoryHTML(mem){
+  if(!mem) return '';
+  if(mem.kind==='tape'){
+    var h='<div class="tape">';
+    mem.tape.forEach(function(c,i){
+      var cls='cell';
+      if('XYABC*'.indexOf(c)>=0) cls+=' mark';
+      if(c==='Δ'||c==='$'||c==='B') cls+=' blank';
+      if(i===mem.head) cls+=' head';
+      h+='<div class="'+cls+'">'+esc(c)+'</div>';
+    });
+    h+='</div><div class="tape-state">state = '+esc(mem.state)+' &nbsp;|&nbsp; head → '+esc(mem.tape[mem.head])+'</div>';
+    return h;
+  }
+  if(mem.kind==='stack'){
+    var cells=mem.stack.slice().reverse().map(function(c){
+      var cls='stack-cell'+(c===mem.stack[0]&&mem.stack.length?' top':'')+(c==='z0'?' base':'');
+      return '<div class="'+cls+'">'+esc(c)+'</div>';
+    }).join('');
+    var inputCells=mem.input.split('').map(function(c,i){
+      return '<div class="io-cell'+(i===mem.pos?' cur':'')+(i<mem.pos?' read-done':'')+'">'+esc(c)+'</div>';
+    }).join('');
+    return '<div class="io-row"><span class="io-label">Input</span>'+(inputCells||'<span>ε</span>')+'</div>'
+      +'<div class="stack-wrap"><div class="stack-tower">'+(cells||'<div class="stack-empty">فارغ</div>')+'</div>'
+      +'<div class="stack-side">← top<br><span style="color:#5B6B7C">القمة</span></div></div>';
+  }
+  if(mem.kind==='io'){
+    var inp=mem.input.split('').map(function(c,i){
+      return '<div class="io-cell'+(i===mem.pos?' cur':'')+'">'+esc(c)+'</div>';
+    }).join('');
+    var outp=(mem.output||'').split('').map(function(c,i,arr){
+      return '<div class="io-cell'+(i===arr.length-1?' out-last':'')+'">'+esc(c)+'</div>';
+    }).join('');
+    return '<div class="io-row"><span class="io-label">Input</span>'+(inp||'<span>ε</span>')+'</div>'
+      +'<div class="io-row"><span class="io-label">Output</span>'+(outp||'<span style="color:#5B6B7C">—</span>')+'</div>';
+  }
+  if(mem.kind==='set'){
+    var chips=mem.set.length? mem.set.map(function(x){return '<span class="set-chip">'+esc(x)+'</span>';}).join('') : '<span class="set-chip" style="border-color:#DC2626;background:#FBEAEA">Ø</span>';
+    var inp2=mem.input.split('').map(function(c,i){ return '<div class="io-cell'+(i===mem.pos?' cur':'')+'">'+esc(c)+'</div>'; }).join('');
+    return '<div class="io-row"><span class="io-label">Input</span>'+(inp2||'<span>ε</span>')+'</div>'
+      +'<div style="font-weight:900;color:#1E3A5F;margin:7px 0 6px">الحالات النشطة الآن:</div><div class="set-chips">'+chips+'</div>';
+  }
+  return '<div class="form-box">'+esc(mem.text)+'</div>';
+}
+function memoryTitle(q){
+  if(q.type==='grammar') return 'الصيغة الجملية الحالية';
+  var m=machinesOf(q)[machineIdx];
+  if(!m) return 'الذاكرة';
+  if(m.kind==='tm') return 'الشريط والرأس (Tape)';
+  if(m.kind==='pda') return 'المكدس الحي (Stack)';
+  if(m.kind==='nfa') return 'الحالات النشطة (Active States)';
+  if(m.kind==='moore'||m.kind==='mealy') return 'شريطا الدخل والخرج';
+  return 'الدخل والتقدم';
+}
+
+/* ----- النظري ----- */
+function tableHTML(q){
+  if(!q.table) return '';
+  var head=q.table[0], rows=q.table[1];
+  var h='<div class="table-wrap"><table class="trans"><tr>'+head.map(function(c){return '<th>'+esc(c)+'</th>';}).join('')+'</tr>';
+  rows.forEach(function(r){ h+='<tr>'+r.map(function(c){return '<td>'+esc(c)+'</td>';}).join('')+'</tr>'; });
+  return h+'</table></div>';
+}
+function theoryDiagramHTML(q){
+  if(q.type==='grammar'){
+    var w=q.examples[0].w, r=simGrammar(q,w);
+    return '<div class="stage">'+treesSVG(q,r,w)+'</div>';
+  }
+  var m=machinesOf(q)[0];
+  var extra='';
+  if(m.kind==='tm'){
+    var r2=simulate(q,q.examples[0].w,0);
+    var first=r2.steps[0].mem, last=r2.steps[r2.steps.length-1].mem;
+    extra='<div class="tape-pre">'
+      +'<div class="tape-row"><span class="lbl">قبل (Before)</span><span>'+esc(first.tape.join(' '))+'</span></div>'
+      +'<div class="tape-row"><span class="lbl">بعد (After)</span><span>'+esc(last.tape.join(' '))+'</span></div></div>';
+  }
+  return extra+'<div class="stage">'+machineSVG(m,{current:m.start})+'</div>';
+}
+function renderTheory(q){
+  var steps=q.steps.map(function(st,i){
+    return '<div class="theory-step"><div class="step-num">'+(i+1)+'</div><div>'
+      +'<h4>'+esc(st[0])+'</h4><div class="rule-line">'+esc(st[1])+'</div>'
+      +'<div class="explain">'+esc(st[2])+'</div></div></div>';
+  }).join('');
+  var chips=q.key.map(function(k){ return '<span class="key-chip">'+esc(k)+'</span>'; }).join('');
+  $('theoryPane').innerHTML=
+    '<div class="theory-grid"><div class="theory-main">'
+    +'<div class="card"><h3>صيغة السؤال</h3><div class="question-formula">'+esc(q.formula)+'</div>'
+    +'<div class="key-chips">'+chips+'</div>'
+    +'<div class="ask-box" style="margin-top:14px"><strong>شنو المطلوب من هذا السؤال؟</strong><p style="margin:6px 0 0">'+esc(q.ask)+'</p></div>'
+    +'<p style="margin-top:13px"><strong>التعريف الرسمي:</strong> <span dir="ltr" class="mono">'+esc(q.formal)+'</span></p></div>'
+    +'<div class="card"><h3>الحل النظري خطوة بخطوة — قبل التنفيذ العملي</h3>'+steps+'</div>'
+    +'<div class="card"><h3>جدول الانتقالات / ملخص الحل</h3>'+tableHTML(q)
+    +'<div class="result-box'+(hideResult?' masked':'')+'" id="theoryResult">النتيجة النهائية: '+esc(q.result)+'</div></div>'
+    +'<button class="btn teal go-practical" id="goPractical">الآن جرّب بنفسك: التنفيذ العملي التفاعلي ▶</button>'
+    +'</div>'
+    +'<div class="card theory-diagram"><h3>الرسم التوضيحي</h3>'+theoryDiagramHTML(q)
+    +'<p style="color:#5B6B7C;font-weight:700;margin-top:10px">هذا الرسم ثابت للشرح النظري. في تبويب التنفيذ العملي يتحرك المؤشر الأحمر على الأسهم وتتغير الذاكرة حياً.</p></div>'
+    +'</div>';
+  $('goPractical').addEventListener('click',function(){ switchTab('practical'); });
+}
+
+/* ----- العملي ----- */
+function wordSplitHTML(q,w){
+  if(!w) return 'ε';
+  if(q.split==='half' && w.length%2===0){
+    var h=w.length/2;
+    return '<span class="half">'+esc(w.slice(0,h))+'</span><span class="sep">|</span><span class="half">'+esc(w.slice(h))+'</span>';
+  }
+  if(q.split==='reverseHalf' && w.length%2===0){
+    var h2=w.length/2;
+    return '<span class="half">'+esc(w.slice(0,h2))+'</span><span class="sep">|</span><span class="half">'+esc(w.slice(h2))+'</span>';
+  }
+  return esc(w);
+}
+function setupPractical(q){
+  var ms=machinesOf(q);
+  $('machineSelectWrap').innerHTML = ms.length>1
+    ? '<select class="machine-select" id="machineSelect">'+ms.map(function(m,i){return '<option value="'+i+'">'+esc(m.name)+'</option>';}).join('')+'</select>' : '';
+  if(ms.length>1){
+    $('machineSelect').addEventListener('change',function(){
+      machineIdx=+$('machineSelect').value; runSim($('customInput').value);
+    });
+  }
+  $('examples').innerHTML=q.examples.map(function(ex){
+    return '<button class="ex-btn '+(ex.ok?'ok':'bad')+'" data-w="'+esc(ex.w)+'">'+esc(ex.label||ex.w||'ε')+' '+(ex.ok?'✓':'✗')+'</button>';
+  }).join('');
+  document.querySelectorAll('.ex-btn').forEach(function(b){
+    b.addEventListener('click',function(){
+      $('customInput').value=b.getAttribute('data-w');
+      runSim(b.getAttribute('data-w'));
+    });
+  });
+  $('inputHint').textContent=q.hint||'';
+  $('customInput').value=q.examples[0].w;
+  runSim(q.examples[0].w);
+}
+function runSim(w){
+  stopPlay();
+  w=String(w==null?'':w).replace(/\s+/g,'');
+  sim=simulate(current,w,machineIdx);
+  sim.word=w;
+  $('wordSplit').innerHTML=wordSplitHTML(current,w);
+  $('memoryTitle').textContent=memoryTitle(current);
+  var ms=machinesOf(current);
+  $('stageTitle').textContent = current.type==='grammar' ? 'أشجار الاشتقاق من الأعلى' : (ms[machineIdx]?ms[machineIdx].name:'الرسم التفاعلي');
+  if(current.type==='grammar'){
+    $('stage').innerHTML=treesSVG(current,sim,w);
+    $('stageNote').textContent=(sim.trees.length>1?'⚠ '+sim.trees.length+' أشجار مختلفة = قواعد غامضة. ':'')
+      +(current.grammar.ambigNote||'');
+  } else {
+    $('stageNote').textContent = current.id===22 ? '⚠ تنبيه: جرّب abbc وستُقبل رغم مخالفتها اللغة، لأن هذا التصميم يتحقق من |a|=|c| فقط واللغة ليست Context-Free.' : '';
+  }
+  $('stepsList').innerHTML=sim.steps.map(function(st,i){
+    return '<li data-i="'+i+'"><div class="st-title">'+(i+1)+'. '+esc(st.title)+'</div><div class="st-ex">'+esc(st.explain)+'</div></li>';
+  }).join('');
+  document.querySelectorAll('#stepsList li').forEach(function(li){
+    li.addEventListener('click',function(){ goTo(+li.getAttribute('data-i')); });
+  });
+  updateBadge();
+  setStep(0,false);
+}
+function updateBadge(){
+  var b=$('resultBadge');
+  if(hideResult){ b.textContent='النتيجة مخفية 🙈'; b.className='result-badge'; return; }
+  b.textContent=sim.accepted?'✓ ACCEPTED':'✗ REJECTED';
+  b.className='result-badge '+(sim.accepted?'ok':'bad');
+}
+function traversedUpTo(i){
+  var set={};
+  for(var k=1;k<=i;k++){ if(sim.steps[k].edge) set[sim.steps[k].edge]=1; }
+  return set;
+}
+function setStep(i,keepDot){
+  stepIdx=Math.max(0,Math.min(i,sim.steps.length-1));
+  var st=sim.steps[stepIdx], isLast=stepIdx===sim.steps.length-1;
+  if(current.type!=='grammar'){
+    var m=machinesOf(current)[machineIdx];
+    $('stage').innerHTML=machineSVG(m,{
+      traversed:traversedUpTo(stepIdx),
+      hot:isLast?null:st.edge,
+      current:st.state,
+      finalState:isLast?st.state:null,
+      glow:isLast?(sim.accepted?'ok':'bad'):null
+    });
+    placeDotAtState(st.state);
+  }
+  $('stepCounter').textContent='الخطوة '+(stepIdx+1)+' / '+sim.steps.length;
+  var stateTxt=st.state||'—';
+  var transTxt=st.edge?st.edge.replace('>',' → '):(st.final?'نهاية':'بداية');
+  $('activeStepCard').innerHTML=
+    '<div class="active-grid"><div><small>الحالة الآن</small><b>'+esc(stateTxt)+'</b></div>'
+    +'<div><small>الانتقال</small><b>'+esc(transTxt)+'</b></div>'
+    +'<div><small>الخطوة</small><b>'+(stepIdx+1)+' / '+sim.steps.length+'</b></div></div>'
+    +'<div class="active-explain">'+esc(st.explain)+'</div>';
+  $('memoryBox').innerHTML=memoryHTML(st.mem);
+  var items=document.querySelectorAll('#stepsList li');
+  items.forEach(function(li,ix){
+    li.classList.toggle('active',ix===stepIdx);
+    li.classList.toggle('done',ix<stepIdx);
+    li.classList.toggle('final-ok',ix===sim.steps.length-1&&stepIdx===ix&&sim.accepted);
+    li.classList.toggle('final-bad',ix===sim.steps.length-1&&stepIdx===ix&&!sim.accepted);
+  });
+  /* تمرير داخلي فقط داخل قائمة الخطوات */
+  var list=$('stepsList'), active=items[stepIdx];
+  if(active){
+    var target=active.offsetTop-list.clientHeight/2+active.clientHeight/2;
+    list.scrollTo({top:Math.max(0,target),behavior:'smooth'});
+  }
+  $('playBtn').textContent = stepIdx>=sim.steps.length-1 ? '↺ إعادة التشغيل' : (playing?'⏸ إيقاف مؤقت':'▶ تشغيل');
+}
+function placeDotAtState(stateName){
+  if(!stateName) return;
+  var svg=$('stage').querySelector('svg'); if(!svg) return;
+  var m=machinesOf(current)[machineIdx], sm=stateMap(m), stt=sm[stateName];
+  var dot=svg.querySelector('.red-dot'); if(!dot||!stt) return;
+  dot.style.display='block';
+  dot.setAttribute('cx',stt.x); dot.setAttribute('cy',stt.y-58);
+}
+function animateEdge(from,to,reverse,duration){
+  return new Promise(function(resolve){
+    var svg=$('stage').querySelector('svg');
+    if(!svg){ resolve(); return; }
+    var path=null;
+    svg.querySelectorAll('path.edge').forEach(function(p){
+      if(p.getAttribute('data-from')===from && p.getAttribute('data-to')===to) path=p;
+    });
+    var dot=svg.querySelector('.red-dot');
+    if(!path||!dot){ resolve(); return; }
+    var len=path.getTotalLength(), token=++animToken, t0=null;
+    dot.style.display='block';
+    function frame(ts){
+      if(token!==animToken){ resolve(); return; }
+      if(!t0) t0=ts;
+      var p=Math.min(1,(ts-t0)/duration);
+      var eased=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+      var at=reverse? len*(1-eased) : len*eased;
+      var pt=path.getPointAtLength(at);
+      dot.setAttribute('cx',pt.x); dot.setAttribute('cy',pt.y);
+      if(p<1) requestAnimationFrame(frame); else resolve();
+    }
+    requestAnimationFrame(frame);
+  });
+}
+function speed(){ return parseFloat($('speed').value)||1; }
+function goTo(i){
+  i=Math.max(0,Math.min(i,sim.steps.length-1));
+  if(i===stepIdx) return Promise.resolve();
+  if(current.type==='grammar'){ setStep(i); return Promise.resolve(); }
+  if(i===stepIdx+1 && sim.steps[i].edge){
+    var parts=sim.steps[i].edge.split('>');
+    /* نرسم المسار مع إبراز السهم قبل تحريك المؤشر */
+    var m=machinesOf(current)[machineIdx];
+    $('stage').innerHTML=machineSVG(m,{traversed:traversedUpTo(stepIdx),hot:sim.steps[i].edge,current:sim.steps[stepIdx].state});
+    return animateEdge(parts[0],parts[1],false,680/speed()).then(function(){ setStep(i); });
+  }
+  if(i===stepIdx-1 && sim.steps[stepIdx].edge){
+    var p2=sim.steps[stepIdx].edge.split('>');
+    return animateEdge(p2[0],p2[1],true,680/speed()).then(function(){ setStep(i); });
+  }
+  setStep(i);
+  return Promise.resolve();
+}
+function stopPlay(){ playing=false; playToken++; animToken++; }
+function togglePlay(){
+  if(playing){ stopPlay(); setStep(stepIdx); return; }
+  if(stepIdx>=sim.steps.length-1) setStep(0);
+  playing=true;
+  var token=++playToken;
+  $('playBtn').textContent='⏸ إيقاف مؤقت';
+  (function loop(){
+    if(!playing||token!==playToken) return;
+    if(stepIdx>=sim.steps.length-1){ playing=false; setStep(stepIdx); return; }
+    goTo(stepIdx+1).then(function(){
+      if(!playing||token!==playToken) return;
+      setTimeout(loop,520/speed());
+    });
+  })();
+}
+
+/* ----- التنقل ----- */
+function switchTab(tab){
+  var practical=tab==='practical';
+  $('tabTheoryBtn').classList.toggle('active',!practical);
+  $('tabPracticalBtn').classList.toggle('active',practical);
+  $('theoryPane').classList.toggle('hidden',practical);
+  $('practicalPane').classList.toggle('hidden',!practical);
+  document.body.classList.toggle('lock',practical);
+  if(practical && sim) setStep(stepIdx);
+}
+function openQuestion(id,tab){
+  current=ALL.filter(function(q){return q.id===id;})[0];
+  if(!current) return;
+  machineIdx=0; stopPlay();
+  $('coverView').classList.add('hidden');
+  $('questionView').classList.remove('hidden');
+  $('qBadge').textContent='Q'+current.id;
+  $('qTitle').textContent=current.title;
+  $('qSource').textContent=current.src+'  |  '+current.sec;
+  document.querySelectorAll('.side-item').forEach(function(b){
+    b.classList.toggle('active',+b.getAttribute('data-q')===id);
+  });
+  renderTheory(current);
+  setupPractical(current);
+  switchTab(tab||'theory');
+  window.scrollTo(0,0);
+}
+function goHome(){
+  stopPlay();
+  $('questionView').classList.add('hidden');
+  $('coverView').classList.remove('hidden');
+  document.body.classList.remove('lock');
+  document.querySelectorAll('.side-item').forEach(function(b){ b.classList.remove('active'); });
+  window.scrollTo(0,0);
+}
+
+buildNav();
+$('homeBtn').addEventListener('click',goHome);
+$('brandHome').addEventListener('click',goHome);
+$('menuBtn').addEventListener('click',function(){ $('sidebar').classList.toggle('open'); });
+$('indexBtn').addEventListener('click',function(){
+  var el=document.querySelector('.cover-index');
+  window.scrollTo({top:el.offsetTop-70,behavior:'smooth'});
+});
+document.querySelectorAll('[data-go]').forEach(function(b){
+  b.addEventListener('click',function(){ openQuestion(+b.getAttribute('data-go'),b.getAttribute('data-tab')||'theory'); });
+});
+$('searchQ').addEventListener('input',function(){
+  var v=this.value.trim().toLowerCase();
+  document.querySelectorAll('.side-item').forEach(function(b){
+    b.style.display=(!v||b.getAttribute('data-search').indexOf(v)>=0)?'':'none';
+  });
+});
+$('prevQ').addEventListener('click',function(){ if(current&&current.id>1) openQuestion(current.id-1,'theory'); });
+$('nextQ').addEventListener('click',function(){ if(current&&current.id<30) openQuestion(current.id+1,'theory'); });
+$('tabTheoryBtn').addEventListener('click',function(){ switchTab('theory'); });
+$('tabPracticalBtn').addEventListener('click',function(){ switchTab('practical'); });
+$('runCustom').addEventListener('click',function(){ runSim($('customInput').value); });
+$('customInput').addEventListener('keydown',function(e){ if(e.key==='Enter') runSim(this.value); });
+$('playBtn').addEventListener('click',togglePlay);
+$('fwdBtn').addEventListener('click',function(){ stopPlay(); goTo(stepIdx+1); });
+$('backBtn').addEventListener('click',function(){ stopPlay(); goTo(stepIdx-1); });
+$('resetBtn').addEventListener('click',function(){ stopPlay(); setStep(0); });
+$('speed').addEventListener('input',function(){ $('speedVal').textContent=this.value+'x'; });
+$('hideResultBtn').addEventListener('click',function(){
+  hideResult=!hideResult;
+  this.textContent=hideResult?'👁 إظهار النتيجة':'🙈 إخفاء النتيجة';
+  var tr=$('theoryResult'); if(tr) tr.classList.toggle('masked',hideResult);
+  if(sim) updateBadge();
+});
+$('fsBtn').addEventListener('click',function(){
+  var el=document.querySelector('.stage-col');
+  if(document.fullscreenElement) document.exitFullscreen();
+  else if(el.requestFullscreen) el.requestFullscreen();
+});
+$('presentBtn').addEventListener('click',function(){
+  document.body.classList.toggle('presentation');
+  if(document.body.classList.contains('presentation') && document.documentElement.requestFullscreen){
+    document.documentElement.requestFullscreen().catch(function(){});
+  } else if(document.fullscreenElement){ document.exitFullscreen(); }
+});
+document.addEventListener('keydown',function(e){
+  if($('practicalPane').classList.contains('hidden')) return;
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
+  if(e.code==='Space'){ e.preventDefault(); stopPlay(); goTo(stepIdx+1); }
+  if(e.key==='ArrowLeft'){ stopPlay(); goTo(stepIdx+1); }
+  if(e.key==='ArrowRight'){ stopPlay(); goTo(stepIdx-1); }
+});
+})();
+
+</script>
+</body>
+</html>
